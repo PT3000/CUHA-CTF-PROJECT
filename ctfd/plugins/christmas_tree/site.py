@@ -101,7 +101,7 @@ def _register_participant_templates(app, assets, site_templates, polling):
     source = _template_source(app, f"core/{navbar}")
     source = re.sub(
         r'(<a\b[^>\n]*class="navbar-brand"[^>]*>).*?</a>',
-        r"\1X-mas</a>",
+        r"\1X-mas CTF</a>",
         source,
         count=1,
         flags=re.DOTALL,
