@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff5ed">
+  <title>케이크 공방</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <main class="workshop">
+    <header class="masthead">
+      <h1><span class="brand-icon" aria-hidden="true">🍰</span>케이크 공방</h1>
+      <ol class="steps" aria-label="만드는 순서">
+        <li data-step="ingredients" aria-current="step"><span>1</span>재료</li>
+        <li data-step="mix"><span>2</span>반죽</li>
+        <li data-step="bake"><span>3</span>굽기</li>
+        <li data-step="decorate"><span>4</span>장식</li>
+      </ol>
+    </header>
+
+    <div class="workbench">
+      <div class="scene" data-stage="ingredients">
+        <canvas id="scene" width="700" height="520" aria-label="재료를 담는 볼"></canvas>
+      </div>
+
+      <aside class="side-panel" aria-label="작업대 조작">
+        <section id="ingredients-panel" class="stage-panel" aria-labelledby="ingredients-title">
+          <h2 id="ingredients-title" tabindex="-1">재료 담기</h2>
+          <p class="instructions">재료를 눌러 반죽 볼에 담으세요.</p>
+          <div class="ingredients" role="group" aria-label="재료 선택">
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="cake-flour">
+              <span class="ingredient-icon flour-icon" aria-hidden="true">🌾</span><span>밀가루 <small>(박력분)</small></span>
+            </label>
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="egg">
+              <span class="ingredient-icon" aria-hidden="true">🥚</span><span>계란</span>
+            </label>
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="sugar">
+              <span class="ingredient-icon sugar-icon" aria-hidden="true">◇</span><span>설탕</span>
+            </label>
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="butter">
+              <span class="ingredient-icon" aria-hidden="true">🧈</span><span>버터</span>
+            </label>
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="milk">
+              <span class="ingredient-icon" aria-hidden="true">🥛</span><span>우유</span>
+            </label>
+            <label class="ingredient">
+              <input type="checkbox" data-ingredient="bread-flour">
+              <span class="ingredient-icon flour-icon bread-icon" aria-hidden="true">🌾</span><span>밀가루 <small>(강력분)</small></span>
+            </label>
+          </div>
+          <p class="notice" id="ingredient-status" role="status">박력분, 계란, 설탕이 있어야 반죽할 수 있어요.</p>
+          <button class="primary" id="start-mix" type="button" disabled>반죽하기</button>
+        </section>
+
+        <section id="mix-panel" class="stage-panel" aria-labelledby="mix-title" hidden>
+          <h2 id="mix-title" tabindex="-1">반죽하기</h2>
+          <p id="mix-help" class="instructions"></p>
+          <div class="counter" aria-label="반죽 횟수">
+            <output id="turns">0</output><span class="counter-total">/ 1,000</span>
+          </div>
+          <progress id="stir-progress" max="1000" value="0" aria-label="반죽 진행률"></progress>
+          <p class="notice" id="mix-status" role="status" hidden></p>
+          <button class="text-button" id="change-ingredients" type="button">재료 바꾸기</button>
+        </section>
+
+        <section id="bake-panel" class="stage-panel" aria-labelledby="bake-title" hidden>
+          <h2 id="bake-title" tabindex="-1">시트 굽기</h2>
+          <p id="bake-help" class="instructions" role="status">반죽이 완성됐어요. 틀에 붓고 오븐에 넣어 주세요.</p>
+          <button class="primary" id="bake" type="button">오븐에 넣기</button>
+          <button class="primary" id="bake-retry" type="button" hidden>재료 다시 담기</button>
+        </section>
+
+        <section id="decorate-panel" class="stage-panel" aria-labelledby="decorate-title" hidden>
+          <h2 id="decorate-title" tabindex="-1">케이크 장식하기</h2>
+          <nav class="decoration-steps" aria-label="장식 순서">
+            <button type="button" data-decoration-step="coat" aria-current="step">크림·가루</button>
+            <button type="button" data-decoration-step="pipe">짤주머니</button>
+            <button type="button" data-decoration-step="topping">토핑</button>
+          </nav>
+          <p id="decoration-help" class="instructions">크림을 골라 케이크에 바르고, 원하면 가루를 뿌리세요.</p>
+          <div id="decoration-tools" class="tools" role="group" aria-label="장식 도구"></div>
+          <div id="powder-controls" class="decoration-controls">
+            <h3 class="control-label">가루 고르기</h3>
+            <div class="tools" role="group" aria-label="가루 선택">
+              <button class="tool" type="button" data-powder="none" aria-pressed="true">가루 없음</button>
+              <button class="tool" type="button" data-powder="strawberry" aria-pressed="false">딸기가루</button>
+              <button class="tool" type="button" data-powder="cocoa" aria-pressed="false">코코아가루</button>
+              <button class="tool" type="button" data-powder="matcha" aria-pressed="false">녹차가루</button>
+            </div>
+          </div>
+          <p id="decorate-status" class="notice" role="status" hidden></p>
+          <button class="primary" id="next-decoration" type="button">짤주머니 단계로</button>
+          <button class="primary" id="submit" type="button" hidden disabled>제출하기</button>
+          <button class="text-button" id="clear-decoration" type="button" disabled>장식 지우기</button>
+        </section>
+
+        <section id="complete-panel" class="stage-panel" aria-labelledby="complete-title" hidden>
+          <h2 id="complete-title" tabindex="-1">케이크 완성!</h2>
+          <div class="flag-box">
+            <span>플래그</span>
+            <code id="flag"></code>
+          </div>
+          <button class="primary" id="restart" type="button">다시 만들기</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

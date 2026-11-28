@@ -1,0 +1,7 @@
+services:
+  cake-workshop:
+    build: .
+    ports:
+      - "8004:8011"
+    environment:
+      - CAKE_FLAG
