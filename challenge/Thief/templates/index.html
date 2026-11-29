@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>🎄 도둑을 피해 도망가세요</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="story">
+      <h1>🎄 도둑을 피해 도망가세요!</h1>
+      <p>
+        아뿔싸! 늦잠을 잤더니 가족이 절 버리고 여행을 가버렸어요..<br />
+        심지어는 도둑이 저희 집에 침입하려고해요! 도둑을 피해 도망가세요
+      </p>
+    </header>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="board-shell">
+      <div id="board" class="board" aria-label="미로"></div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite">
+      화살표 키 또는 WASD로 움직이세요.
+    </p>
+
+    <div class="dpad" aria-hidden="false">
+      <button class="pad" data-dir="U" aria-label="위로">▲</button>
+      <div class="dpad-mid">
+        <button class="pad" data-dir="L" aria-label="왼쪽">◀</button>
+        <button class="pad" data-dir="D" aria-label="아래로">▼</button>
+        <button class="pad" data-dir="R" aria-label="오른쪽">▶</button>
+      </div>
+    </div>
+
+    <button id="restart" class="restart">다시 시작</button>
+  </main>
+
+  <script src="{{ url_for('static', filename='game.js') }}"></script>
+</body>
+</html>
