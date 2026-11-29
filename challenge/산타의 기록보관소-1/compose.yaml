@@ -1,0 +1,17 @@
+name: santa-record-archive-1
+
+services:
+  challenge:
+    build: .
+    restart: unless-stopped
+    environment:
+      CHALLENGE_ID: "1"
+      EXPECTED_FLAG: "${EXPECTED_FLAG:?Set EXPECTED_FLAG in .env}"
+    ports:
+      - "127.0.0.1:8009:8080"
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 2s
+      retries: 3
