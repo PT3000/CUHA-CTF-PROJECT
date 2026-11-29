@@ -1,0 +1,14 @@
+{
+  "name": "sound-escape",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "서버에서 채점하는 음악 방탈출 CTF",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check server.mjs && node --check public/app.js"
+  }
+}

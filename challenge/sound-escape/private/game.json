@@ -1,0 +1,80 @@
+{
+  "title": "소리가 남겨진 방",
+  "clipSeconds": 10,
+  "cooldowns": {
+    "answerMs": 1000,
+    "emojiMs": 3000,
+    "finalMs": 3000
+  },
+  "tracks": [
+    {
+      "id": 1,
+      "title": "징글벨",
+      "aliases": [
+        "징글벨",
+        "Jingle Bells",
+        "Jingle Bell"
+      ],
+      "durationSeconds": 7.56,
+      "kind": "local",
+      "file": "1단계 음원.mp3",
+      "startSeconds": 0
+    },
+    {
+      "id": 2,
+      "title": "캔디",
+      "aliases": [
+        "캔디",
+        "Candy"
+      ],
+      "durationSeconds": 9.816,
+      "kind": "local",
+      "file": "2단계 음원.mp3",
+      "startSeconds": 0
+    },
+    {
+      "id": 3,
+      "title": "Must Have Love",
+      "aliases": [
+        "Must Have Love",
+        "머스트 해브 러브"
+      ],
+      "durationSeconds": 6.168,
+      "kind": "local",
+      "file": "3단계 음원.mp3",
+      "startSeconds": 0
+    },
+    {
+      "id": 4,
+      "title": "미리 메리 크리스마스",
+      "aliases": [
+        "미리 메리 크리스마스",
+        "Merry Christmas in Advance"
+      ],
+      "durationSeconds": 10.272,
+      "kind": "local",
+      "file": "4단계 음원.mp3",
+      "startSeconds": 0
+    },
+    {
+      "id": 5,
+      "title": "빛난다면",
+      "durationSeconds": 13.032,
+      "kind": "local",
+      "file": "5단계 음원.mp3",
+      "startSeconds": 0
+    }
+  ],
+  "emojiSequence": [
+    "jingle-bells",
+    "candy-cane",
+    "golden-bell",
+    "snowflake"
+  ],
+  "hint": "5장: 곧 ?이 온다. 너와 만난 ?이 온다. 네가 없는 ?이 온다.",
+  "finalAnswers": [
+    "빛난다면",
+    "光るなら",
+    "Hikaru Nara"
+  ]
+}
