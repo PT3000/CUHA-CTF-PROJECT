@@ -27,7 +27,7 @@ docker compose up -d --build
 
 이 PC에서는 [http://localhost:8011/](http://localhost:8011/)로 접속합니다. 같은 네트워크의 다른 기기에서는 `http://서버IP:8011/`로 접속합니다.
 
-Docker 이미지와 컨테이너 이름은 모두 `last-carol`입니다. 서비스를 종료하려면 다음 명령을 실행합니다.
+서비스를 종료하려면 다음 명령을 실행합니다.
 
 ```sh
 docker compose down
