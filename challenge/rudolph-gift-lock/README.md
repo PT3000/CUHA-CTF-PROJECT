@@ -18,7 +18,7 @@
 
 ## Docker로 실행하기
 
-압축을 풀고 `compose.yaml`이 있는 폴더에서 `.env.example`을 `.env`로 복사합니다. `GEMINI_API_KEY`에 Google AI Studio에서 만든 키를 입력합니다. 기본 모델은 `gemini-3.5-flash-lite`이며 `GEMINI_MODEL`에서 바꿀 수 있습니다. [Google AI Studio API 키 발급](https://aistudio.google.com/apikey)
+`compose.yaml`이 있는 폴더에서 `.env.example`을 `.env`로 복사합니다. `GEMINI_API_KEY`에 Google AI Studio에서 만든 키를 입력합니다. 기본 모델은 `gemini-3.5-flash-lite`이며 `GEMINI_MODEL`에서 바꿀 수 있습니다. [Google AI Studio API 키 발급](https://aistudio.google.com/apikey)
 
 ```sh
 docker compose up -d --build
