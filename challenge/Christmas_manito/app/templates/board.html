@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}마니또 메모 게시판{% endblock %}
+{% block content %}
+<div class="card board">
+  <div class="topbar">
+    <span class="badge">🎄 우리 반 마니또</span>
+    <a class="logout" href="{{ url_for('logout') }}">로그아웃</a>
+  </div>
+
+  <h1>마니또 비밀 메모 게시판</h1>
+  <p class="lead">
+    친구들이 각자 <b>자기 마니또 메모</b>를 비밀로 올렸어요.<br>
+    <b>{{ my_name }}</b>님은 <b>내 글({{ my_uid }}번)</b>만 열어볼 수 있어요.
+  </p>
+
+  <table class="board-table">
+    <thead>
+      <tr>
+        <th class="col-no">번호</th>
+        <th class="col-title">제목</th>
+        <th class="col-author">작성자</th>
+        <th class="col-date">작성일</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr class="{{ 'mine' if row.is_mine else 'locked' }}">
+        <td class="col-no">{{ row.id }}</td>
+        {% if row.is_mine %}
+        <td class="col-title">
+          <a href="{{ url_for('post', id=row.id) }}">나의 마니또 메모</a>
+          <span class="tag-me">내 글</span>
+        </td>
+        {% else %}
+        <td class="col-title lock">🔒 비공개 메모</td>
+        {% endif %}
+        <td class="col-author">{{ row.author }}</td>
+        <td class="col-date">{{ row.date }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="footnote">다른 친구의 메모는 본인만 볼 수 있어요. 🤫</p>
+</div>
+{% endblock %}

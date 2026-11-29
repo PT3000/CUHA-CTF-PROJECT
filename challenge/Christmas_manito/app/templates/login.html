@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}로그인 · 마니또 확인하기{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="badge">🎄 우리 반 마니또</div>
+  <h1>마니또 메모 게시판</h1>
+  <p class="lead">친구들의 비밀 마니또 메모가 올라오는 게시판이에요.<br>로그인하면 내 메모를 확인할 수 있어요!</p>
+
+  {% if error %}
+  <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('login') }}" autocomplete="off">
+    <label for="username">아이디</label>
+    <input id="username" name="username" type="text" required autofocus>
+
+    <label for="password">비밀번호</label>
+    <input id="password" name="password" type="password" required>
+
+    <button type="submit">로그인 🎅</button>
+  </form>
+
+  <div class="hint">
+    <strong>체험용 계정</strong>
+    <div>아이디 <code>{{ demo_username }}</code> · 비밀번호 <code>{{ demo_password }}</code></div>
+  </div>
+</div>
+{% endblock %}

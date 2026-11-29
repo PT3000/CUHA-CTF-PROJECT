@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}마니또 메모 #{{ student_id }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="topbar">
+    <a class="back" href="{{ url_for('board') }}">← 목록</a>
+    <a class="logout" href="{{ url_for('logout') }}">로그아웃</a>
+  </div>
+
+  <div class="post-head">
+    <h1>마니또 메모 #{{ student_id }}</h1>
+    <div class="post-meta">
+      <span>작성자 <b>{{ student_name }}</b></span>
+      <span>·</span>
+      <span>{{ date }}</span>
+      {% if is_mine %}<span class="tag-me">내 글</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="manito-box">
+    <div class="manito-label">🎁 내가 챙겨줄 친구</div>
+    <div class="manito-name">{{ target_name }}</div>
+  </div>
+
+  <div class="memo-box">
+    <div class="memo-label">✏️ 마니또 메모</div>
+    <p class="memo-text">{{ memo }}</p>
+  </div>
+</div>
+{% endblock %}

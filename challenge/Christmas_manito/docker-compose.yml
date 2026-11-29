@@ -1,0 +1,11 @@
+services:
+  manito:
+    build: .
+    # 호스트 포트는 환경변수 PORT로 바꿀 수 있다 (기본 8004).
+    ports:
+      - "${PORT:-8004}:5000"
+    environment:
+      # 실제 대회에서는 아래 값을 반드시 교체한다.
+      - FLAG=${FLAG:-xmas{RuR7TFYlGRvBnflO}}
+      - SECRET_KEY=${SECRET_KEY:-}
+    restart: unless-stopped
