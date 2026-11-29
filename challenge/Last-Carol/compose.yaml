@@ -1,0 +1,7 @@
+services:
+  last-carol:
+    build: .
+    image: last-carol
+    container_name: last-carol
+    ports:
+      - "8011:8011"
