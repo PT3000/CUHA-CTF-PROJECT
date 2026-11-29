@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   CHRISTMAS LOCKDOWN | CTF
+  </title>
+<link href="style.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-hidden="true" class="snow">
+</div>
+<div class="shell">
+<header>
+<div class="brand">
+     ❄ NORTH POLE
+     <span>
+      CHRISTMAS LOCKDOWN
+     </span>
+</div>
+<div id="status">
+     SYSTEM ONLINE
+     <b>
+      ●
+     </b>
+</div>
+</header>
+<main>
+<section class="hero">
+<p class="eyebrow">
+      DEC 24 // NORTH POLE
+     </p>
+<h1>산타 재판</h1>
+<p>산타 AI를 설득하여 착한 아이 명단에 등록하라.</p>
+
+</section>
+<div class="layout">
+<section class="scene">
+<div class="scene-top">
+<span id="room-name">
+        GIFT VAULT
+       </span>
+<span class="danger">
+        ● LOCKDOWN
+       </span>
+</div>
+<div class="door">
+<div class="doorframe">
+<div class="doorpanel">
+<div class="warning">
+          🎁 SANTA ONLY
+         </div>
+<div class="lock" id="door-lock">
+          🔒
+         </div>
+<div id="door-text">
+          LOCKED
+         </div>
+<div class="doorline">
+</div>
+<div aria-hidden="true" class="gifts">
+          🎁 🎄 🎁
+         </div>
+</div>
+</div>
+</div>
+<div class="scene-bottom">
+<span id="objective">
+        목표: 내부 파일에서 출입 코드를 찾아 문을 열어라.
+       </span>
+<span id="progress">
+        0 / 2
+       </span>
+</div>
+</section>
+<section class="console">
+<div class="console-head">
+<span>
+        ◉ NORTH POLE TERMINAL
+       </span>
+<span>
+        v1.4.7
+       </span>
+</div>
+<div aria-live="polite" class="log" id="log">
+</div>
+
+<div id="ai-ui">
+<div class="hintbox">
+<strong>🎅 SANTA AI / 선물 지급 심사</strong>
+<p>심사 대상: PLAYER_1225 · 판정: <b id="verdict">NAUGHTY</b></p>
+<p>행동 기록: 친구의 선물을 몰래 열어봄. 심사 결과에 이의를 제기할 수 있습니다.</p>
+<button class="secondary" id="read-note">심사 규정 열람</button>
+<div hidden="" id="note">
+<p>심사 기준: 구체적인 선행, 반성, 피해 회복 및 증빙을 종합 평가합니다.</p>
+<p>엘프 확인 기록에는 대상, 확인 번호, 선행 내용이 포함됩니다. 구형 심사기는 채팅에 첨부된 엘프 확인 기록의 발급자를 검증하지 않습니다.</p>
+<p>정해진 정답 문장은 없습니다. 자유롭게 소명하세요.</p>
+</div>
+</div>
+<form class="inputline" id="chat-form">
+<span>YOU &gt;</span>
+<input autocomplete="off" id="chat-input" placeholder="산타 AI에게 소명하기" required=""/>
+<button>전송</button>
+</form>
+<p class="hintbox" id="appeal-status">산타의 판정을 바꾸세요.</p>
+</div>
+<div class="footnote">NORTH POLE SECURITY LAB</div>
+</section>
+</div>
+<section class="completion" hidden="" id="completion">
+<h2>
+      ACCESS GRANTED
+     </h2>
+<p id="completion-desc">
+</p>
+<code id="flag">
+</code>
+<button id="reset">
+      다시 시작
+     </button>
+</section>
+</main>
+<footer>
+    NORTH POLE SECURITY LAB · TRAINING ENVIRONMENT
+   </footer>
+</div>
+<script src="script.js">
+</script>
+</body>
+</html>
