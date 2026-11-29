@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>루돌프의 깜빡임</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- 눈 내리는 효과 (순수 CSS) -->
+  <div class="snow" aria-hidden="true">
+    {% for i in range(40) %}<span></span>{% endfor %}
+  </div>
+
+  <main class="card">
+    <h1>❄️ 루돌프의 깜빡임 🦌</h1>
+
+    <p class="story">
+      갑자기 루돌프가 나타나서는 저를 빤히 쳐다보고 있어요.
+      무언가 할 말이 있어보이는데 무엇을 말하고 싶은 걸까요?
+    </p>
+
+    <div class="video-wrap">
+      <video controls preload="metadata" playsinline>
+        <source src="{{ url_for('static', filename='rudolph.mp4') }}" type="video/mp4">
+        브라우저가 video 태그를 지원하지 않습니다.
+      </video>
+    </div>
+
+    <p class="download">
+      <a href="{{ url_for('static', filename='rudolph.mp4') }}" download>
+        ⬇️ 영상 다운로드 (프레임 단위 분석용)
+      </a>
+    </p>
+
+    <form method="post" autocomplete="off" class="answer-form">
+      <label for="answer">루돌프가 전하려는 말을 입력하세요</label>
+      <div class="input-row">
+        <input type="text" id="answer" name="answer"
+               maxlength="{{ max_length }}"
+               placeholder="해독한 문자열..."
+               value="{{ submitted }}"
+               autofocus>
+        <button type="submit">제출</button>
+      </div>
+    </form>
+
+    {% if result == "correct" %}
+      <div class="result correct">
+        <p class="correct-title">🎉 정답이에요! 루돌프가 기뻐해요!</p>
+        <p class="flag-label">플래그</p>
+        <div class="flag-box">
+          <code id="flag">{{ flag }}</code>
+          <button type="button" id="copy-btn" aria-label="플래그 복사">복사</button>
+        </div>
+      </div>
+    {% elif result == "wrong" %}
+      <div class="result wrong">
+        <p>{{ wrong_message }}</p>
+      </div>
+    {% elif result == "rate_limited" %}
+      <div class="result rate-limited">
+        <p>{{ rate_limited_message }}</p>
+      </div>
+    {% endif %}
+  </main>
+
+  {% if result == "correct" %}
+  <script>
+    (function () {
+      var btn = document.getElementById("copy-btn");
+      var flag = document.getElementById("flag");
+      if (!btn || !flag) return;
+      btn.addEventListener("click", function () {
+        var text = flag.textContent;
+        var done = function () {
+          btn.textContent = "복사됨!";
+          setTimeout(function () { btn.textContent = "복사"; }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            fallbackCopy(text); done();
+          });
+        } else {
+          fallbackCopy(text); done();
+        }
+      });
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>
