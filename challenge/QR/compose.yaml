@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    image: xmas-ctf-qr
+    container_name: xmas-ctf-qr
+    ports:
+      - "8005:80"
+    restart: unless-stopped
