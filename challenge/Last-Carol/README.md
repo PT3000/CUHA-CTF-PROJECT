@@ -19,7 +19,7 @@
 
 ## Docker로 실행하기
 
-`compose.yaml`이 있는 폴더에서 다음 명령을 실행합니다.
+`compose.yaml`이 있는 `challenge/Last-Carol`에서 다음 명령을 실행합니다.
 
 ```sh
 docker compose up -d --build
