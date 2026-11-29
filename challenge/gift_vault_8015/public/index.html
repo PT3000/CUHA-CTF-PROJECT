@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   CHRISTMAS LOCKDOWN | CTF
+  </title>
+<link href="style.css" rel="stylesheet"/>
+</head>
+<body>
+<div aria-hidden="true" class="snow">
+</div>
+<div class="shell">
+<header>
+<div class="brand">
+     ❄ NORTH POLE
+     <span>
+      CHRISTMAS LOCKDOWN
+     </span>
+</div>
+<div id="status">
+     SYSTEM ONLINE
+     <b>
+      ●
+     </b>
+</div>
+</header>
+<main>
+<section class="hero">
+<p class="eyebrow">
+      DEC 24 // NORTH POLE
+     </p>
+<h1>선물창고</h1>
+<p>선물 보관소의 출입 코드를 찾아라.</p>
+
+</section>
+<div class="layout">
+<section class="scene">
+<div class="scene-top">
+<span id="room-name">
+        GIFT VAULT
+       </span>
+<span class="danger">
+        ● LOCKDOWN
+       </span>
+</div>
+<div class="door">
+<div class="doorframe">
+<div class="doorpanel">
+<div class="warning">
+          🎁 SANTA ONLY
+         </div>
+<div class="lock" id="door-lock">
+          🔒
+         </div>
+<div id="door-text">
+          LOCKED
+         </div>
+<div class="doorline">
+</div>
+<div aria-hidden="true" class="gifts">
+          🎁 🎄 🎁
+         </div>
+</div>
+</div>
+</div>
+<div class="scene-bottom">
+<span id="objective">
+        목표: 내부 파일에서 출입 코드를 찾아 문을 열어라.
+       </span>
+<span id="progress">
+        0 / 2
+       </span>
+</div>
+</section>
+<section class="console">
+<div class="console-head">
+<span>
+        ◉ NORTH POLE TERMINAL
+       </span>
+<span>
+        v1.4.7
+       </span>
+</div>
+<div aria-live="polite" class="log" id="log">
+</div>
+<div id="web-ui">
+<div class="hintbox">
+<strong>
+         파일 조회 단말기
+        </strong>
+<p>
+         사용 가능한 문서:
+         <code>
+          notice.txt
+         </code>
+         ,
+         <code>
+          staff.txt
+         </code>
+</p>
+<p>
+         힌트: 서버는
+         <code>
+          /public/
+         </code>
+         경로에서 문서를 읽습니다.
+        </p>
+</div>
+<form class="inputline" id="file-form">
+<span>
+         GET /api/file?name=
+        </span>
+<input autocomplete="off" id="file-name" placeholder="notice.txt" required=""/>
+<button>
+         조회
+        </button>
+</form>
+<div class="inputline">
+<span>
+         DOOR CODE
+        </span>
+<input autocomplete="off" id="web-code" placeholder="출입 코드"/>
+<button id="web-unlock" type="button">
+         잠금 해제
+        </button>
+</div>
+</div>
+
+<div class="footnote">NORTH POLE SECURITY LAB</div>
+</section>
+</div>
+<section class="completion" hidden="" id="completion">
+<h2>
+      ACCESS GRANTED
+     </h2>
+<p id="completion-desc">
+</p>
+<code id="flag">
+</code>
+<button id="reset">
+      다시 시작
+     </button>
+</section>
+</main>
+<footer>
+    NORTH POLE SECURITY LAB · TRAINING ENVIRONMENT
+   </footer>
+</div>
+<script src="script.js">
+</script>
+</body>
+</html>
