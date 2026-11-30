@@ -1,0 +1,10 @@
+services:
+  site:
+    build: .
+    image: rudolph-gift-lock
+    container_name: rudolph-gift-lock
+    ports:
+      - "8012:8012"
+    environment:
+      GEMINI_API_KEY: "${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash-lite}"
