@@ -1,0 +1,31 @@
+name: 산타의 비밀 배달 지령서
+on:
+  push:
+    paths:
+      - 'compose.yaml'
+      - 'challenge/산타의 비밀 배달 지령서/**'
+      - '.github/workflows/santa-docker.yml'
+  pull_request:
+    paths:
+      - 'compose.yaml'
+      - 'challenge/산타의 비밀 배달 지령서/**'
+      - '.github/workflows/santa-docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start a clean checkout and check port 8010
+        run: |
+          docker compose up -d --build
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
+            --output "$RUNNER_TEMP/santa-state.json" http://127.0.0.1:8010/api/state
+          jq -e '.solved == 0 and .letters[0].filename == "letter_01_chimney.txt" and (.letters | length == 1)' "$RUNNER_TEMP/santa-state.json"
+          curl --fail --silent http://127.0.0.1:8010/ | grep 'id="shell-form"'
+      - if: failure()
+        run: docker compose logs --no-color

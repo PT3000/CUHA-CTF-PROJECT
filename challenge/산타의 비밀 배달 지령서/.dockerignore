@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!server.mjs
+!game.mjs
+!dispatch.mjs
+!dispatch.json
+!public/
+public/*
+!public/index.html
+!public/shell.js
+!public/style.css
+!public/postage.css

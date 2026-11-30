@@ -1,0 +1,14 @@
+.env
+.santa-data/
+.env.*
+private/
+santas-secret-letters-organizer/
+letters.json
+challenge.yml
+challenge.yaml
+ctfd-event/
+.ctf/
+.ctfconfig*
+__pycache__/
+node_modules/
+*.log

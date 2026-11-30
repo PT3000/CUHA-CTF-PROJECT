@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a62039">
+  <meta name="description" content="산타의 비밀 지령 네 통을 풀어, 한 번도 답장을 받지 못한 아이에게 첫 편지를 배달하세요.">
+  <title>산타의 비밀 배달 지령서</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/postage.css">
+  <script defer src="/shell.js"></script>
+</head>
+<body>
+  <a class="skip" href="#command">명령 입력으로 건너뛰기</a>
+  <header class="mast">
+    <div class="topbar wrap">
+      <div class="brand"><span class="pine-mark" aria-hidden="true"><i></i></span>북극 우체국</div>
+      <span class="calendar">크리스마스이브</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>산타의 비밀 배달 지령서<span aria-hidden="true">.</span></h1>
+        <p class="memo-byline">수석 요정의 메모</p>
+        <p>산타가 나뭇가지에서 편지를 한 아름 주웠어. 한 아이가 답장을 기다리며 띄운 편지들이야. 우체부가 올 때마다 바람이 한발 빨랐던 거지.</p>
+        <p>이미 마감된 공식 배달표에 그 아이를 올릴 수 없어서, 산타는 이번 배달을 비밀로 하려고 지령서 네 통을 암호로 썼어. 세계 곳곳의 요정들이 함께 일하니까 편지는 영어로 써. 오늘 밤, 우리가 첫 답장을 전해 주자.</p>
+        <details class="invite">
+          <summary>편지 여는 법</summary>
+          <p>‘현재 편지 읽기’로 굴뚝 옆 쪽지부터 펼쳐 봐. 영어 꼬리표를 해독하면 내가 옮긴 한국어 편지도 읽을 수 있어. 꼬리표 전체를 <code>submit xmas{...}</code> 형식으로 제출하면 다음 봉투를 열어 줄게.</p>
+        </details>
+      </div>
+      <div class="postage-art" aria-hidden="true">
+        <div class="postage-stamp spruce-stamp">
+          <div class="stamp-print snowy-forest"><i></i><i></i><i></i></div>
+        </div>
+        <div class="postage-stamp parcel-stamp">
+          <div class="stamp-print scarlet-field"><i class="gift-box"></i></div>
+        </div>
+        <div class="ink-mark"><b>✶</b><small>POST</small></div>
+      </div>
+    </div>
+    <div class="desk">
+      <section class="terminal" aria-labelledby="terminal-title">
+        <header class="terminal-top">
+          <h2 id="terminal-title"><span aria-hidden="true" class="terminal-icon">›_</span>우편 터미널</h2>
+          <span id="connection" role="status">연결 중</span>
+        </header>
+        <div class="decoder-bar">
+          <button type="button" id="copy-current" disabled>현재 암호문 복사</button>
+          <span id="copy-note" role="status"></span>
+          <textarea id="manual-copy" aria-label="직접 복사할 암호문" readonly hidden></textarea>
+        </div>
+        <details class="decoder" id="decoder">
+          <summary>복호화 도구 · 암호문 붙여넣기</summary>
+          <div class="decoder-body">
+            <div class="decode-line">
+              <label for="source-letter">열린 편지</label>
+              <select id="source-letter" aria-label="불러올 편지"></select>
+              <button type="button" id="load-cipher" disabled>암호문 불러오기</button>
+            </div>
+            <label for="cipher-buffer">복호화 입력칸</label>
+            <textarea id="cipher-buffer" rows="5" spellcheck="false" autocapitalize="off" placeholder="암호문을 붙여넣거나 위에서 편지를 불러오세요."></textarea>
+            <div class="decode-line">
+              <label for="method">복호화 방식</label>
+              <select id="method">
+                <option value="" selected>방식을 선택하세요</option>
+                <option value="hex">16진수 디코딩</option>
+                <option value="atbash">Atbash</option>
+                <option value="base64">Base64 디코딩</option>
+                <option value="rot47">ROT47</option>
+                <option value="subst">단일 치환 (subst)</option>
+                <option value="reverse">문자열 뒤집기</option>
+                <option value="vigenere">비즈네르</option>
+                <option value="caesar">시저</option>
+              </select>
+            </div>
+            <label class="key-field" id="shift-row" for="decode-shift" hidden>되돌릴 칸 수
+              <input id="decode-shift" type="number" step="1" placeholder="정수 입력">
+            </label>
+            <label class="key-field" id="name-row" for="decode-key" hidden>비즈네르 열쇠
+              <input id="decode-key" type="text" spellcheck="false" placeholder="영문 키 입력">
+            </label>
+            <div class="key-field" id="seal-row" hidden>
+              <button type="button" id="count-letters">글자 빈도 세기</button>
+              <label for="decode-seal">암호문에서 고른 글자</label>
+              <input id="decode-seal" type="text" autocomplete="off" spellcheck="false" placeholder="예: XYZ">
+              <label for="decode-plain">각 글자에 대응할 평문</label>
+              <input id="decode-plain" type="text" autocomplete="off" spellcheck="false" placeholder="예: ABC">
+              <small>두 줄에 같은 수의 글자를 쓰세요. 모르는 글자는 결과에서 ·로 보입니다.</small>
+            </div>
+            <div class="decode-line">
+              <button type="button" class="read-button" id="decode-once">한 단계 복호화</button>
+              <button type="button" id="copy-buffer">입력칸 복사</button>
+            </div>
+            <p id="decode-note" role="status">편지를 불러오거나 암호문을 붙여 넣은 뒤 방식을 고르세요.</p>
+            <pre id="subst-preview" tabindex="0" aria-label="빈도 분석 및 치환 결과" hidden></pre>
+            <section id="decoder-translation" aria-labelledby="translation-heading" hidden>
+              <h3 id="translation-heading">수석 요정의 번역</h3>
+              <pre id="translation-text"></pre>
+            </section>
+          </div>
+        </details>
+        <div id="transcript" tabindex="0" role="log" aria-live="polite" aria-relevant="additions" aria-label="실행한 명령과 결과"></div>
+        <form id="shell-form" class="inputbar" autocomplete="off">
+          <label for="command" class="sr">터미널 명령어</label>
+          <span id="prompt" class="prompt">~ $</span>
+          <input id="command" name="command" type="text" placeholder="명령어 입력" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="run-button" type="submit" aria-label="명령 실행">실행 <span aria-hidden="true">↵</span></button>
+        </form>
+        <div class="actions" aria-label="명령 바로 실행">
+          <button id="read-current" type="button" class="read-button">현재 편지 읽기</button>
+          <button type="button" data-run="ls"><code>ls</code></button>
+          <button type="button" data-run="help"><code>help</code></button>
+          <button type="button" data-run="hint weak">약한 힌트</button>
+          <button type="button" data-run="hint strong">강한 힌트</button>
+          <button type="button" data-fill="submit ">답 제출</button>
+        </div>
+      </section>
+      <section class="goal card" aria-labelledby="goal-heading">
+        <h2 id="goal-heading">이번 편지의 임무</h2>
+        <p id="goal">굴뚝 옆 쪽지를 읽고 챙겨 갈 선물의 꼬리표를 찾아 줘.</p>
+        <div class="format-label">제출 형식</div>
+        <code id="submit-format">submit xmas{...}</code>
+        <p>대회 점수는 CTFd의 같은 번호 문제에 플래그를 제출하면 기록돼.</p>
+      </section>
+      <section class="route card" aria-labelledby="route-heading">
+        <div class="route-head"><h2 id="route-heading">편지함</h2><span id="progress" aria-label="해결한 편지 수">0 / 4</span></div>
+        <ol id="progress-steps">
+          <li data-stage="1" data-state="current"><span class="number">01</span><span class="stage-name">굴뚝</span><span class="stage-status">현재</span></li>
+          <li data-stage="2" data-state="locked"><span class="number">02</span><span class="stage-name">우편함</span><span class="stage-status">잠김</span></li>
+          <li data-stage="3" data-state="locked"><span class="number">03</span><span class="stage-name">건초더미</span><span class="stage-status">잠김</span></li>
+          <li data-stage="4" data-state="locked"><span class="number">04</span><span class="stage-name">리본</span><span class="stage-status">잠김</span></li>
+        </ol>
+        <div class="file-row">
+          <span id="current-file"></span>
+          <a id="download-current" download>현재 편지 저장</a>
+        </div>
+      </section>
+    </div>
+    <footer><span aria-hidden="true">✶</span> 자정이 되면 산타가 출발합니다.</footer>
+    <noscript>터미널을 사용하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  </main>
+</body>
+</html>
