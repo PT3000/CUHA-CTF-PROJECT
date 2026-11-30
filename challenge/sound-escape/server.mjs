@@ -267,7 +267,7 @@ export async function createGameServer(options = {}) {
   function showTrackTitle(req, res, track) {
     const title = escapeHtml(track.title ?? '음원');
     const page = Buffer.from(`<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title} · 소리가 남겨진 방</title><link rel="stylesheet" href="/styles.css"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title} · 방탈출</title><link rel="stylesheet" href="/styles.css"></head>
 <body><main style="max-width:720px;margin:12vh auto;padding:32px 24px"><p class="eyebrow">${track.id}단계 음원</p><h1 style="margin:12px 0 28px;overflow-wrap:anywhere">${title}</h1><a href="/">방으로 돌아가기</a></main></body></html>`, 'utf8');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': page.length, 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
     res.end(req.method === 'HEAD' ? undefined : page);
