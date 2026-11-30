@@ -1,0 +1,12 @@
+name: absolute-pitch
+
+services:
+  challenge:
+    build: .
+    init: true
+    ports:
+      - "${PITCH_BIND_HOST:-127.0.0.1}:${PITCH_PORT:-8022}:8080"
+    environment:
+      CTF_FLAG: "${CTF_FLAG:-}"
+      SESSION_SECRET: "${SESSION_SECRET:-}"
+      PUBLIC_ORIGIN: "${PITCH_PUBLIC_ORIGIN:-}"
