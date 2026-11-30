@@ -5,7 +5,7 @@ from string import ascii_uppercase
 
 
 FLAG_PATTERN = re.compile(r"(?:xmas\{[A-Za-z0-9_]{1,100}\}|FLAG\{test[0-9]+\})")
-FLAG = os.environ.get("SANTA_FLAG") or "FLAG{test17}"
+FLAG = os.environ.get("SANTA_FLAG") or "xmas{The_Last_Gift_Is_Safe}"
 if not FLAG_PATTERN.fullmatch(FLAG):
     raise ValueError("SANTA_FLAG must use the xmas{...} format.")
 
