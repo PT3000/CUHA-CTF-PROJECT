@@ -6,11 +6,11 @@
 
 ## Docker로 실행하기
 
-Docker Compose가 설치된 서버에서 대회 저장소를 클론한 다음, 저장소 루트에서 실행하세요.
+Docker Compose가 설치된 서버에서 대회 저장소를 클론한 다음, 산타 문제 폴더에서 실행하세요.
 
 ```sh
 git clone https://github.com/PT3000/CUHA-CTF-PROJECT.git
-cd CUHA-CTF-PROJECT
+cd "CUHA-CTF-PROJECT/challenge/산타의 비밀 배달 지령서"
 docker compose up -d --build
 ```
 
