@@ -1,0 +1,20 @@
+services:
+  spot-the-difference:
+    build: .
+    environment:
+      SPOT_JUDGE_FILE: /run/secrets/spot_judge
+      SPOT_STATE_DB: /state/progress.sqlite3
+    ports:
+      - "${SPOT_PORT:-8017}:8017"
+    secrets:
+      - spot_judge
+    volumes:
+      - spot-progress:/state
+    restart: unless-stopped
+
+secrets:
+  spot_judge:
+    file: "${SPOT_JUDGE_FILE:?Set SPOT_JUDGE_FILE to the private judge JSON path}"
+
+volumes:
+  spot-progress:

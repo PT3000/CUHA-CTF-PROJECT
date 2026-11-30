@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="손상된 PNG를 복구하고 크리스마스 우체국 사진에서 달라진 다섯 곳을 찾는 1인용 CTF 문제.">
+  <title>틀린그림찾기</title>
+  <link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>틀린그림찾기</h1>
+      <p class="instructions">크리스마스 우체국 사진이 찢어졌어요. 원본을 복구해 오른쪽 그림과 비교하세요.</p>
+      <p class="instructions">PNG 복구에는 HxD를 사용하세요.</p>
+    </header>
+
+    <div class="photos">
+      <section class="photo" aria-labelledby="original-heading">
+        <header class="photo-header">
+          <h2 id="original-heading">정상 그림</h2>
+          <a class="download" href="./static/original.png" download="original.png">원본 PNG 받기</a>
+        </header>
+        <div class="paper">
+          <img src="./static/torn.png" width="640" height="480" alt="가운데가 찢겨 위쪽 절반만 남은 크리스마스 우체국 사진">
+        </div>
+      </section>
+
+      <section class="photo" aria-labelledby="comparison-heading">
+        <header class="photo-header">
+          <h2 id="comparison-heading">틀린 그림</h2>
+        </header>
+        <div id="board" aria-busy="true">
+          <img src="./static/comparison.png" width="640" height="480" alt="크리스마스 우체국의 비교 그림" draggable="false">
+          <span id="marks" aria-hidden="true"></span>
+        </div>
+        <div class="game-state">
+          <p class="count">찾은 곳 <strong id="score">0 / 5</strong></p>
+          <p id="feedback" role="status">불러오는 중…</p>
+        </div>
+        <div id="completion" class="completion" hidden>
+          <strong>다섯 곳을 모두 찾았어요!</strong>
+          <code id="flag"></code>
+        </div>
+        <noscript><p>정답을 클릭하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+      </section>
+    </div>
+  </main>
+<script src="./static/game.js" defer></script>
+</body>
+</html>
