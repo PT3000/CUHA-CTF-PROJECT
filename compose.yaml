@@ -1,0 +1,9 @@
+name: cuha-santa
+services:
+  terminal:
+    extends:
+      file: "./challenge/산타의 비밀 배달 지령서/compose.yaml"
+      service: terminal
+    build: "./challenge/산타의 비밀 배달 지령서"
+volumes:
+  santa-data:

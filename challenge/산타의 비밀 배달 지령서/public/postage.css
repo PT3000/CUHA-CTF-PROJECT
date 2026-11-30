@@ -1,0 +1,72 @@
+/* Paper, two-colour prints and the overlapping cancellation on the envelope. */
+.postage-art {
+  position: relative;
+  flex: 0 0 15em;
+  width: 15em;
+  height: 7.6em;
+  margin: .35em .65em 0 0;
+  font-size: clamp(.74rem, 1.15vw, 1rem);
+  pointer-events: none;
+}
+.postage-stamp {
+  position: absolute;
+  color: #fdf8e8;
+  background: #fffcf2;
+  mask:
+    radial-gradient(circle at .28em 0, transparent .145em, #000 .175em) 0 0/.56em 100% repeat-x,
+    radial-gradient(circle at .28em 100%, transparent .145em, #000 .175em) 0 0/.56em 100% repeat-x,
+    radial-gradient(circle at 0 .28em, transparent .145em, #000 .175em) 0 0/100% .56em repeat-y,
+    radial-gradient(circle at 100% .28em, transparent .145em, #000 .175em) 0 0/100% .56em repeat-y;
+  mask-composite: intersect;
+}
+.spruce-stamp { inset: .1em auto auto .2em; width: 6.4em; height: 6.85em; transform: rotate(-11deg); }
+.parcel-stamp { inset: 1.15em auto auto 6.05em; width: 6.9em; height: 5.55em; transform: rotate(9deg); }
+.stamp-print { position: absolute; inset: .43em; overflow: hidden; border: 1px solid currentColor; outline: 1px solid currentColor; outline-offset: .1em; }
+.snowy-forest {
+  color: #518d94;
+  background: radial-gradient(circle, #fffcf3 0 .07em, transparent .09em) .05em .1em/.81em .91em, #b9dedc;
+}
+.snowy-forest::before {
+  content: ""; position: absolute; width: 6em; height: 2.2em; bottom: -.95em; left: -.7em;
+  background: #fffdf0; border-radius: 50% 65% 0 0; transform: rotate(6deg);
+}
+.snowy-forest i {
+  position: absolute; width: 2.9em; height: 4.3em; left: 1.1em; bottom: .48em; background: #17564b;
+  clip-path: polygon(50% 0, 73% 28%, 64% 27%, 85% 51%, 72% 50%, 100% 82%, 57% 82%, 57% 100%, 43% 100%, 43% 82%, 0 82%, 28% 50%, 15% 51%, 36% 27%, 27% 28%);
+}
+.snowy-forest i:first-child { left: -.25em; bottom: .42em; width: 2.5em; height: 3.05em; background: #4e8d7d; }
+.snowy-forest i:last-child { left: 3.3em; bottom: .76em; width: 2.25em; height: 3.48em; background: #377869; }
+.scarlet-field {
+  color: #ae263d;
+  background: radial-gradient(circle, #f8b8a9 0 .047em, transparent .075em) 0 0/.5em .5em, #bc3548;
+}
+.gift-box {
+  position: absolute; width: 2.8em; height: 1.93em; bottom: .56em; left: 50%;
+  transform: translateX(-50%) rotate(-4deg); border-radius: .08em;
+  background: linear-gradient(90deg, transparent 42%, #e9aa41 42% 58%, transparent 58%), linear-gradient(#fff2d8 30%, #dec8ac 30% 34%, #fff2d8 34%);
+}
+.gift-box::before, .gift-box::after {
+  content: ""; position: absolute; top: -.8em; width: 1.02em; height: .83em; border: .17em solid #ffe5a6;
+}
+.gift-box::before { right: 48%; border-radius: 60% 70% 0 74%; transform: skewX(13deg); }
+.gift-box::after { left: 48%; border-radius: 70% 60% 74% 0; transform: skewX(-13deg); }
+.ink-mark {
+  position: absolute; right: .05em; bottom: -.1em; width: 3.62em; height: 3.62em; transform: rotate(-9deg);
+  display: grid; place-content: center; justify-items: center; color: #313f44;
+  border: .18em double currentColor; outline: 1px solid currentColor; outline-offset: -.38em; border-radius: 50%;
+  font-family: var(--mono); line-height: .98; opacity: .88;
+}
+.ink-mark b { font-size: 1.3em; }
+.ink-mark small { font-size: .56em; letter-spacing: .09em; }
+.ink-mark::before {
+  content: ""; position: absolute; width: 2.2em; height: .8em; right: 104%; top: 36%;
+  background: repeating-linear-gradient(0deg, transparent 0 .24em, currentColor .24em .31em);
+  transform: skewY(-8deg);
+}
+@media (max-width: 570px) {
+  .postage-art { flex: 0 0 4.1rem; width: 4.1rem; height: 4.1rem; margin: 0; font-size: .66rem; }
+  .spruce-stamp { display: none; }
+  .parcel-stamp { inset: .55em auto auto .15em; width: 5.35em; height: 4.8em; }
+  .ink-mark { width: 2.8em; height: 2.8em; right: 0; bottom: -.15em; }
+  .ink-mark::before { display: none; }
+}
