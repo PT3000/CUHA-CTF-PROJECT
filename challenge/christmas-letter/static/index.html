@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>암호화된 크리스마스 편지 · Misc CTF</title>
+  <meta name="theme-color" content="#102f29">
+  <style>
+    :root {
+      color-scheme: light;
+      --dark: #102f29; --light: #fff3db; --paper: #fff9eb;
+      --text: #25342e; --muted: #515f55; --line: #d4cebd;
+      --accent: #8e2937; --mono: Consolas, "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--dark); color: var(--light); font: 16px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
+    main { width: min(1280px, 100% - 56px); margin: auto; padding: 35px 0 46px; }
+    h1, h2, p, figure { margin: 0; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 16px; border-bottom: 1px solid #66725c; padding-bottom: 20px; margin-bottom: 23px; }
+    header p:first-child { color: #ebc989; font-size: 14px; font-weight: 700; }
+    h1 { margin-top: 5px; font-size: clamp(25px, 4vw, 43px); letter-spacing: -.045em; line-height: 1.18; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #bd7546; outline-offset: 3px; }
+    .reset { border: 1px solid #a4b2a0; background: transparent; color: var(--light); border-radius: 6px; padding: 7px 13px; white-space: nowrap; }
+    .reset:hover { background: #25493e; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr); gap: 22px; align-items: start; }
+    .letter { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; cursor: text; touch-action: none; }
+    .letter img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
+    .fragment {
+      position: absolute; top: var(--top); left: var(--left); transform: translate(-50%, -50%);
+      color: transparent; font: 700 clamp(9px, 1.7vw, 21px)/1.4 var(--mono);
+      white-space: nowrap; user-select: text;
+    }
+    .fragment.is-active {
+      color: #fff7e8; background: #63271f; border-radius: 4px; padding: 4px 9px;
+      box-shadow: 0 2px 10px #2b160d70;
+    }
+    .fragment::selection { color: #fff7e8; background: #9d392e; }
+    .scan-guide { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 9px; }
+    .scan-guide p { color: #e1e9d9; font-size: 14px; }
+    .count { color: #f4d597; font: 700 14px/1.55 var(--mono); white-space: nowrap; }
+    .scan-feedback { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-height: 34px; margin-top: 7px; }
+    .scan-feedback p { color: #e1e9d9; font-size: 14px; }
+    .pad { background: var(--paper); color: var(--text); border-radius: 8px; padding: 16px 20px; }
+    .pad section + section, .pad details + details, .pad section + details { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+    h2 { font-size: 17px; letter-spacing: -.02em; }
+    .help { color: var(--muted); margin-top: 4px; font-size: 14px; }
+    input, textarea { display: block; width: 100%; padding: 8px; border: 1px solid #889486; border-radius: 5px; color: var(--text); background: #fffbf4; font: 14px/1.5 var(--mono); }
+    input::placeholder, textarea::placeholder { color: #746352; }
+    textarea { min-height: 78px; max-height: 200px; resize: vertical; margin-top: 8px; }
+    .submit { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .submit input { min-width: 0; }
+    .primary, .secondary { border: 1px solid var(--accent); border-radius: 5px; padding: 7px 10px; font-weight: 700; white-space: nowrap; }
+    .primary { background: var(--accent); color: #fff7e8; }
+    .primary:hover { background: #6c1b2a; }
+    .secondary { color: var(--light); background: transparent; border-color: #a4b2a0; }
+    .secondary:hover { background: #25493e; }
+    .feedback { margin-top: 7px; font-weight: 700; color: var(--accent); }
+    .feedback.correct { color: #235235; }
+    summary { cursor: pointer; font-weight: 700; }
+    details > p { color: var(--muted); margin: 5px 0 1px 13px; font-size: 14px; }
+    .sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    body { min-height: 100vh; background: radial-gradient(ellipse at 12% 0%, #224b3c, transparent 68%), var(--dark); }
+    header { align-items: center; }
+    header p:first-child { letter-spacing: .12em; }
+    h1 { font-family: "Batang", "AppleMyungjo", "Nanum Myeongjo", serif; font-weight: 700; word-break: keep-all; }
+    header .story { max-width: 59ch; margin-top: 10px; color: #e1e9d9; font-size: 1rem; line-height: 1.65; word-break: keep-all; }
+    .letter { box-shadow: 0 9px 24px #091c1955; }
+    .pad { border-top: 5px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, repeating-linear-gradient(125deg, #852d3b 0 12px, #e7d6b7 12px 19px, #2d5745 19px 31px, #e7d6b7 31px 38px) border-box; }
+    @media (max-width: 850px) {
+      main { width: min(680px, 100% - 30px); padding-top: 24px; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .fragment { font-size: clamp(9px, 2.7vw, 20px); }
+    }
+    @media (max-width: 600px) { header { flex-wrap: wrap; align-items: start; } .pad { padding-inline: 14px; } .submit { align-items: stretch; } }
+    @media (pointer: coarse) { button { min-height: 44px; } textarea, input { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p>MISC CTF · 세 조각</p><h1>암호화된 크리스마스 편지</h1><p class="story">크리스마스이브, 마지막 우편 자루에서 봉인된 편지가 나왔습니다. 요정이 봉투에 숨긴 세 조각을 모아 배달 문구를 복원하세요.</p></div>
+      <button class="reset" id="reset" type="button">처음부터</button>
+    </header>
+    <div class="layout">
+      <figure>
+        <figcaption class="scan-guide" id="scan-guide">
+          <p>봉투의 <strong>위·가운데·아래</strong>를 각각 한 번씩 드래그하세요.</p>
+          <span class="count" id="count" aria-label="찾은 조각">0 / 3</span>
+        </figcaption>
+        <div class="letter" id="letter" tabindex="0" aria-describedby="scan-guide" aria-label="봉투. 키보드로는 Enter를 눌러 조각을 선택할 수 있습니다.">
+          <img src="envelope.jpg" width="1536" height="1024" draggable="false" alt="솔가지와 붉은 리본이 놓인 나무 탁자 위의 크리스마스 봉투. 초록 CAESAR 도장과 V가 새겨진 붉은 밀랍 인장이 보입니다.">
+        </div>
+        <div class="scan-feedback">
+          <p id="status" role="status">조각이 발견되면 봉투 위에 표시됩니다.</p>
+          <button class="secondary" id="copy" type="button" hidden>선택한 조각 복사</button>
+        </div>
+      </figure>
+      <div class="pad">
+        <section>
+          <h2>조각 메모</h2>
+          <p class="help">복사한 조각을 붙여넣고 순서를 맞춰 보세요.</p>
+          <label class="sr-only" for="notes">조각 메모</label>
+          <textarea id="notes" rows="3" spellcheck="false" placeholder="복사한 조각을 여기에 붙여넣으세요."></textarea>
+        </section>
+        <section>
+          <h2>플래그 제출</h2>
+          <p class="help">우편 장치는 연달아 나온 같은 글자를 하나로 줄였습니다. 원래 세 단어의 길이는 차례대로 5자, 6자, 6자입니다.</p>
+          <form id="answer-form" class="submit">
+            <label class="sr-only" for="answer">플래그</label>
+            <input id="answer" type="text" placeholder="xmas{...}" required autocomplete="off" spellcheck="false">
+            <button class="primary" type="submit">제출</button>
+          </form>
+          <p class="feedback" id="feedback" role="status" hidden></p>
+        </section>
+        <details><summary>힌트 1 · 어디를 볼까?</summary><p>위쪽 글자 근처, 가운데 인장 근처, 인장 아래쪽을 한 번씩 쓸어 보세요.</p></details>
+        <details><summary>힌트 2 · 무엇부터 읽을까?</summary><p>조각에 붙은 로마 숫자는 조각의 순서입니다. 인장의 숫자는 암호를 되돌릴 때 사용합니다.</p></details>
+        <details><summary>힌트 3 · 사라진 글자</summary><p>세 단어에서 자음이 하나씩 빠졌습니다. 사라진 자음은 바로 옆에 같은 자음을 남겼습니다.</p></details>
+      </div>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const fragments = [
+        { label: 'III', x: 0.72, y: 0.27, line: '[III] jyjw}' },
+        { label: 'I', x: 0.26, y: 0.54, line: '[I] crfx{rjw' },
+        { label: 'II', x: 0.62, y: 0.8, line: '[II] d_qnyqj_q' },
+      ];
+      const byId = (id) => document.getElementById(id);
+      const letter = byId('letter');
+      const notes = byId('notes');
+      const answer = byId('answer');
+      const copy = byId('copy');
+      const status = byId('status');
+      const feedback = byId('feedback');
+      const initialStatus = status.textContent;
+      const found = new Set();
+      let active = null;
+      let start = null;
+      let submission = 0;
+
+      for (const fragment of fragments) {
+        fragment.element = document.createElement('span');
+        fragment.element.className = 'fragment';
+        fragment.element.style.setProperty('--left', `${fragment.x * 100}%`);
+        fragment.element.style.setProperty('--top', `${fragment.y * 100}%`);
+        letter.append(fragment.element);
+      }
+
+      function select(fragment) {
+        active?.element.classList.remove('is-active');
+        active = fragment;
+        found.add(fragment.label);
+        fragment.element.textContent = fragment.line;
+        fragment.element.classList.add('is-active');
+        letter.focus({ preventScroll: true });
+        const range = document.createRange();
+        range.selectNodeContents(fragment.element);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        byId('count').textContent = `${found.size} / ${fragments.length}`;
+        status.textContent = '조각이 선택됐습니다. Ctrl+C로 복사하세요.';
+        copy.hidden = false;
+      }
+
+      letter.addEventListener('pointerdown', (event) => {
+        if (start || !event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        letter.setPointerCapture(event.pointerId);
+        const bounds = letter.getBoundingClientRect();
+        start = {
+          id: event.pointerId, x: event.clientX, y: event.clientY,
+          band: (event.clientY - bounds.top) / bounds.height,
+        };
+      });
+      letter.addEventListener('pointerup', (event) => {
+        if (start?.id !== event.pointerId) return;
+        const first = start;
+        start = null;
+        if (Math.hypot(event.clientX - first.x, event.clientY - first.y) < 12) return;
+        const bandIndex = Math.min(fragments.length - 1, Math.max(0, Math.floor(first.band * fragments.length)));
+        select(fragments[bandIndex]);
+      });
+      letter.addEventListener('lostpointercapture', () => { start = null; });
+      letter.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        const next = fragments.find((fragment) => !found.has(fragment.label));
+        select(next ?? fragments[(fragments.indexOf(active) + 1) % fragments.length]);
+      });
+
+      copy.addEventListener('click', async () => {
+        if (!active) return;
+        const fragment = active;
+        select(fragment);
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(fragment.line);
+          copied = true;
+        } catch {
+          try { copied = document.execCommand('copy'); } catch { /* Ctrl+C remains available. */ }
+        }
+        if (copied) {
+          status.textContent = '복사했습니다. Ctrl+V로 메모에 붙여넣으세요.';
+          notes.focus();
+        }
+      });
+
+      answer.addEventListener('input', () => {
+        submission++;
+        feedback.hidden = true;
+      });
+
+      byId('answer-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const attempt = ++submission;
+        const candidate = answer.value.trim();
+        let correct = false;
+        try {
+          const response = await fetch('./check', { method: 'POST', body: candidate });
+          if (!response.ok) throw new Error('Submission failed');
+          correct = (await response.json()).correct;
+        } catch {
+          if (attempt !== submission) return;
+          feedback.textContent = '정답을 확인하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.';
+          feedback.hidden = false;
+          feedback.classList.remove('correct');
+          return;
+        }
+        if (attempt !== submission) return;
+        feedback.textContent = correct ? '정답입니다. 크리스마스 편지의 배달 문구를 복원했습니다.' : '틀렸습니다. 조각 순서, 이동 칸 수, 원래 철자를 확인하세요.';
+        feedback.hidden = false;
+        feedback.classList.toggle('correct', correct);
+      });
+
+      byId('reset').addEventListener('click', () => {
+        submission++;
+        window.getSelection().removeAllRanges();
+        found.clear();
+        for (const fragment of fragments) {
+          fragment.element.textContent = '';
+          fragment.element.classList.remove('is-active');
+        }
+        active = start = null;
+        byId('count').textContent = `0 / ${fragments.length}`;
+        status.textContent = initialStatus;
+        copy.hidden = feedback.hidden = true;
+        feedback.textContent = '';
+        notes.value = answer.value = '';
+        document.querySelectorAll('details').forEach((hint) => { hint.open = false; });
+      });
+    })();
+  </script>
+</body>
+</html>
