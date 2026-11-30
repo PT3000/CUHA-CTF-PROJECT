@@ -1,3 +1,5 @@
+name: spot-the-difference
+
 services:
   spot-the-difference:
     build: .
