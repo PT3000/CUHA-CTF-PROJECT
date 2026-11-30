@@ -24,21 +24,31 @@ jobs:
         with:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
+      - name: Sign in to GHCR
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Reuse the published revision on retries
+        id: existing
+        run: |
+          if docker pull "$IMAGE:sha-${SOURCE_SHA:0:7}"; then
+            test "$(docker image inspect --format='{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE:sha-${SOURCE_SHA:0:7}")" = "$SOURCE_SHA"
+            echo 'found=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build for Linux amd64
+        if: steps.existing.outputs.found != 'true'
         run: |
           docker build --pull --platform linux/amd64 \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$SOURCE_SHA" \
             --label "org.opencontainers.image.title=암호화된 크리스마스 편지" \
             --tag "$IMAGE:sha-${SOURCE_SHA:0:7}" "$CONTEXT"
-      - name: Sign in to GHCR
-        env:
-          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Push the revision tag
+        if: steps.existing.outputs.found != 'true'
+        run: docker push "$IMAGE:sha-${SOURCE_SHA:0:7}"
+      - name: Record the published digest
         id: publish
         run: |
-          docker push "$IMAGE:sha-${SOURCE_SHA:0:7}"
           reference=$(docker image inspect --format='{{index .RepoDigests 0}}' "$IMAGE:sha-${SOURCE_SHA:0:7}")
           digest=${reference##*@}
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
@@ -66,7 +76,8 @@ jobs:
         run: |
           docker pull "$IMAGE@$DIGEST"
           docker run -d --name christmas-letter -p 127.0.0.1:8009:8009 "$IMAGE@$DIGEST"
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8009/healthz | grep -qx ok
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 -o /tmp/letter-health http://127.0.0.1:8009/healthz
+          grep -qx ok /tmp/letter-health
           curl -fsS http://127.0.0.1:8009/ -o /tmp/letter.html
           cmp "$CONTEXT/static/index.html" /tmp/letter.html
           curl -fsS http://127.0.0.1:8009/envelope.jpg -o /tmp/envelope.jpg
@@ -74,8 +85,7 @@ jobs:
           test "$(curl -fsS --data-binary 'incorrect' http://127.0.0.1:8009/check)" = '{"correct":false}'
       - name: Publish the tested image as latest
         run: |
-          docker tag "$IMAGE@$DIGEST" "$IMAGE:latest"
-          docker push "$IMAGE:latest"
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
           docker pull "$IMAGE:latest"
           docker image inspect "$IMAGE:latest" --format '{{json .RepoDigests}}' | jq -e --arg ref "$IMAGE@$DIGEST" 'index($ref) != null'
           printf '%s\n' "$IMAGE@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
