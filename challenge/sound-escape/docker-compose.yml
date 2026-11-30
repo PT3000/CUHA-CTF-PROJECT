@@ -1,0 +1,15 @@
+services:
+  sound-escape:
+    build: .
+    environment:
+      SOUND_ESCAPE_DATA_DIR: /game-data
+      FLAG: ${FLAG:?Set FLAG to the challenge flag}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    ports:
+      - "8021:8021"
+    volumes:
+      - type: bind
+        source: ${SOUND_ESCAPE_DATA_DIR:?Set SOUND_ESCAPE_DATA_DIR to the private game data directory}
+        target: /game-data
+        read_only: true
+    restart: unless-stopped

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1d2822">
+  <meta name="description" content="소리가 남겨진 방. 노래를 듣고 방 안의 흔적을 따라 탈출하세요.">
+  <title>소리가 남겨진 방</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/illustrated-room.css">
+  <link rel="preload" href="/winter-study-animated-closed.webp" as="image" type="image/webp" fetchpriority="low">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="game" class="game is-loading">
+    <header class="game-header">
+      <div class="heading"><h1>소리가 남겨진 방</h1></div>
+      <div class="header-actions"><span id="stage-label" class="stage-label">입장 전</span><button id="restart" class="quiet-button" type="button" disabled>새 게임</button></div>
+    </header>
+
+    <section class="room-controls" aria-label="진행 안내와 음원 제어">
+      <p id="room-message" class="room-message" aria-live="polite">방 안에 불이 들어온다.</p>
+      <div class="sound-controls"><button id="stop-audio" class="quiet-button" type="button" disabled>정지</button><label class="volume-control" for="volume"><span>음량</span><input id="volume" type="range" min="0" max="100" value="10"><output id="volume-value" for="volume">10%</output></label></div>
+      <div id="audio-progress" class="audio-progress" hidden><span id="audio-caption">재생 중</span><div id="audio-meter" class="audio-meter" role="progressbar" aria-label="음원 재생 진행도" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="audio-fill"></span></div><span id="audio-time" class="audio-time">0:00 / 0:10</span></div>
+    </section>
+
+    <section id="room" class="room illustrated-room" aria-label="책장과 책상, 잠긴 출입문이 있는 크리스마스 서재">
+      <div id="room-window" class="painted-window art-layer" aria-label="창문">
+        <span class="curtain-panel curtain-panel-left art-region" aria-hidden="true"></span>
+        <span class="curtain-panel curtain-panel-right art-region" aria-hidden="true"></span>
+        <button class="art-target window-curtain window-curtain-left" data-curtain type="button" aria-label="커튼 닫기" aria-expanded="true"></button>
+        <button class="art-target window-curtain window-curtain-right" data-curtain type="button" aria-label="커튼 닫기" aria-expanded="true"></button>
+      </div>
+
+      <div class="art-layer" role="group" aria-label="나무 책장">
+        <button class="art-target painted-prop" data-emoji="clock" aria-label="책장 맨 위 칸의 탁상시계" type="button" aria-pressed="false" disabled></button>
+        <button class="art-target painted-book" data-room-book="upper" type="button" aria-label="책장 가운데 칸의 주황색 책 당기기" aria-pressed="false" aria-expanded="false"></button>
+        <button class="room-note art-target" data-room-note="orange-book" type="button" aria-label="주황색 책 뒤의 메모 읽기" hidden><span aria-hidden="true">쪽지</span></button>
+        <button class="art-target painted-book" data-room-book="lower" type="button" aria-label="책장 아래 칸의 노란색 책 당기기" aria-pressed="false"></button>
+        <button class="art-target painted-panel" data-room-drawer="bookcase-left" type="button" aria-label="책장 왼쪽 수납문 열기" aria-expanded="false"></button>
+        <button class="art-target painted-panel" data-room-drawer="bookcase-right" type="button" aria-label="책장 오른쪽 수납문 열기" aria-expanded="false"></button>
+        <button class="room-note art-target" data-room-note="bookcase-left" type="button" aria-label="책장 왼쪽 수납칸의 메모 읽기" hidden><span aria-hidden="true">쪽지</span></button>
+      </div>
+
+      <button class="art-target painted-prop" data-emoji="snowflake" aria-label="벽에 걸린 눈꽃 장식" type="button" aria-pressed="false" disabled></button>
+      <button class="art-target painted-prop" data-emoji="moon" aria-label="벽에 매달린 달 장식" type="button" aria-pressed="false" disabled></button>
+      <div class="art-layer" role="group" aria-label="장식 선반">
+        <button class="art-target painted-prop" data-emoji="heart" aria-label="선반 위 나무 하트 장식" type="button" aria-pressed="false" disabled></button>
+        <button class="art-target painted-prop" data-emoji="golden-bell" aria-label="선반 위 황금종" type="button" aria-pressed="false" disabled></button>
+      </div>
+
+      <div class="art-layer" role="group" aria-label="책상과 음원 장치">
+        <button id="speaker" class="art-target painted-speaker" data-speaker type="button" aria-label="왼쪽 스피커로 현재 노래 듣기" aria-pressed="false" disabled></button>
+        <button id="terminal" class="art-target painted-terminal" type="button" aria-label="책상 위 정답 단말기 열기" disabled><span class="terminal-readout" aria-hidden="true">정답 입력</span></button>
+        <button id="speaker-right" class="art-target painted-speaker" data-speaker type="button" aria-label="오른쪽 스피커로 현재 노래 듣기" aria-pressed="false" disabled></button>
+        <button class="art-target painted-prop" data-emoji="candy-cane" aria-label="책상 위 지팡이 사탕" type="button" aria-pressed="false" disabled></button>
+        <button class="art-target painted-prop" data-emoji="cup" aria-label="책상 위 커피잔과 받침" type="button" aria-pressed="false" disabled></button>
+        <button class="art-target painted-panel" data-room-drawer="desk-top" type="button" aria-label="책상 첫 번째 서랍 열기" aria-expanded="false"></button>
+        <button class="art-target painted-panel" data-room-drawer="desk-second" type="button" aria-label="책상 두 번째 서랍 열기" aria-expanded="false"></button>
+        <button class="art-target painted-panel" data-room-drawer="desk-cabinet" type="button" aria-label="책상 아래 수납칸 열기" aria-expanded="false"></button>
+        <button class="room-note art-target" data-room-note="desk-second" type="button" aria-label="두 번째 서랍 안의 메모 읽기" hidden><span aria-hidden="true">쪽지</span></button>
+        <button class="room-note art-target" data-room-note="song-card" type="button" aria-label="책상 아래 수납칸의 선곡표 살펴보기" hidden><span aria-hidden="true">선곡표</span></button>
+      </div>
+
+      <div id="hint-safe" class="painted-safe art-layer" role="group" aria-label="힌트 금고">
+        <span class="painted-safe-label art-region" aria-hidden="true">힌트 금고</span>
+        <span id="safe-status" role="status">금고 잠김</span>
+        <div id="safe-lights" class="art-layer" aria-hidden="true">
+          <i class="art-region"></i><i class="art-region"></i><i class="art-region"></i><i class="art-region"></i>
+        </div>
+        <div class="painted-safe-compartment art-region">
+          <section id="unlocked-hint" class="unlocked-hint" hidden aria-label="금고에서 찾은 메모"><p class="section-label">메모</p><p id="hint-text"></p></section>
+          <button id="revealed-note" class="revealed-note" type="button" aria-label="금고 안의 메모 읽기" hidden></button>
+          <span class="painted-safe-cover" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="empty-safe-space art-region" aria-hidden="true"></div>
+
+      <div class="art-layer" role="group" aria-label="크리스마스 트리">
+        <button class="art-target painted-prop" data-emoji="jingle-bells" aria-label="트리에 달린 방울" type="button" aria-pressed="false" disabled></button>
+        <button class="art-target painted-gift" data-room-drawer="tree-gift" type="button" aria-label="트리 아래 빨간 선물 상자 열기" aria-expanded="false"></button>
+        <button class="room-note art-target" data-room-note="tree-gift" type="button" aria-label="선물 상자 아래의 메모 읽기" hidden><span aria-hidden="true">쪽지</span></button>
+      </div>
+
+      <div id="room-rug" class="art-layer" aria-label="러그">
+        <button id="rug-corner" class="art-target painted-rug-corner" type="button" aria-label="카펫 오른쪽 끝 들추기" aria-expanded="false"></button>
+        <button class="room-note art-target" data-room-note="rug" type="button" aria-label="카펫 아래의 메모 읽기" hidden><span aria-hidden="true">금고 메모</span></button>
+        <span class="painted-rug-fold art-region" aria-hidden="true"></span>
+        <button class="art-target painted-prop" data-emoji="star" aria-label="러그 위의 작은 별 장식" type="button" aria-pressed="false" disabled></button>
+      </div>
+
+      <div class="art-layer" aria-label="출입문">
+        <div id="door" class="painted-door art-region" role="group" aria-label="빗장이 걸린 출입문">
+          <div class="painted-bolt art-region">
+            <span class="painted-bolt-rod" aria-hidden="true"></span>
+            <div id="door-lights" class="painted-door-lights" role="img" aria-label="완료한 문제 0개"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <span class="painted-bolt-keeper art-region" aria-hidden="true"></span>
+        <button id="leave-room" class="art-target painted-exit-action" type="button" hidden>
+          <span>방 나가기 <b aria-hidden="true">→</b></span>
+        </button>
+      </div>
+
+      <div id="loading-room" class="loading-room" role="status"><span class="loading-dot"></span>방을 불러오는 중…</div>
+    </section>
+
+    <section id="escape-living-room" class="room escape-living-room" aria-label="문 밖의 따뜻한 거실" hidden>
+      <button id="escape-result" class="quiet-button" type="button">탈출 결과</button>
+    </section>
+    <div class="escape-curtain" aria-hidden="true"></div>
+
+    <section id="final-tools" class="final-tools" aria-label="이전 음원" hidden>
+      <div class="replay-panel"><p class="section-label">이전 노래 다시 듣기</p><div class="replay-buttons"><button data-replay="1" type="button">1번</button><button data-replay="2" type="button">2번</button><button data-replay="3" type="button">3번</button><button data-replay="4" type="button">4번</button></div></div>
+      <p id="emoji-feedback" class="small-feedback" aria-live="polite"></p>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <dialog id="intro-dialog" class="dialog intro-dialog" aria-labelledby="intro-title">
+    <p class="eyebrow">LOCKED ROOM · FIVE SOUNDS</p><h2 id="intro-title">문이 잠겼습니다.</h2>
+    <p class="intro-copy">당신은 방 안에 갇혔습니다. 노래를 잘 듣고 정답을 맞혀 플래그를 얻어내 보십시오.</p>
+    <p class="intro-instruction">스피커에서 소리를 듣고, 책상 위 단말기에 답을 입력하세요.</p>
+    <button id="start" class="primary-button" type="button">방 살펴보기 <span aria-hidden="true">→</span></button><p id="intro-status" class="small-feedback" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="answer-dialog" class="dialog answer-dialog" aria-labelledby="answer-title">
+    <div class="answer-screen">
+      <div class="dialog-heading"><div><p id="answer-stage" class="eyebrow">01 / 05</p><h2 id="answer-title">정답 단말기</h2></div><button class="close-button" data-close="answer-dialog" type="button" aria-label="단말기 닫기">×</button></div>
+      <form id="answer-form">
+        <label id="answer-label" for="answer">노래 제목</label>
+        <div class="input-row">
+          <div class="answer-field"><input id="answer" name="answer" maxlength="120" autocomplete="off" spellcheck="false" placeholder="노래 제목을 입력하세요" required></div>
+          <button id="submit-answer" class="primary-button" type="submit">제출</button>
+        </div>
+      </form>
+      <p id="answer-feedback" class="answer-feedback" aria-live="polite"></p>
+      <button id="dialog-play" class="text-button" type="button">현재 노래 다시 듣기</button>
+    </div>
+  </dialog>
+
+  <dialog id="video-dialog" class="dialog video-dialog" aria-label="음원 재생기">
+    <div class="youtube-container"><div id="youtube-player"></div></div><p id="video-status" class="small-feedback" aria-live="polite">플레이어를 준비하고 있습니다.</p>
+  </dialog>
+
+  <dialog id="hint-dialog" class="dialog note-dialog" aria-labelledby="hint-title"><div class="dialog-heading"><h2 id="hint-title">금고 안의 메모</h2><button class="close-button" data-close="hint-dialog" type="button" aria-label="메모 닫기">×</button></div><p id="hint-dialog-text"></p></dialog>
+
+  <dialog id="room-note-dialog" class="dialog note-dialog" aria-labelledby="room-note-title">
+    <div class="dialog-heading"><h2 id="room-note-title">방에서 찾은 메모</h2><button class="close-button" data-close="room-note-dialog" type="button" aria-label="메모 닫기">×</button></div>
+    <p id="room-note-text"></p>
+    <button id="take-bookmark" class="quiet-button take-bookmark" type="button" hidden>
+      <span class="bookmark-preview" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span id="take-bookmark-label">구멍 뚫린 책갈피 챙기기</span>
+    </button>
+  </dialog>
+
+  <dialog id="song-card-dialog" class="dialog note-dialog song-card-dialog" aria-labelledby="song-card-title">
+    <div class="dialog-heading"><h2 id="song-card-title">선곡표</h2><button id="song-card-close" class="close-button" data-close="song-card-dialog" type="button" aria-label="선곡표 닫기">×</button></div>
+    <div class="song-card-sheet">
+      <div id="song-board" class="song-board">
+        <div class="song-card-chapters" aria-hidden="true"><span>1장</span><span>2장:</span><span>3장:</span><span>4장:</span></div>
+        <div id="song-card-words" class="song-board-grid song-card-words" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div id="song-stencil" class="song-stencil" role="group" tabindex="0" aria-label="구멍 뚫린 책갈피" aria-describedby="song-card-instructions" hidden>
+          <div class="song-board-grid stencil-grid" aria-hidden="true">
+            <span></span><span class="stencil-hole"></span><span></span>
+            <span class="stencil-hole"></span><span></span><span></span>
+            <span></span><span></span><span class="stencil-hole"></span>
+            <span></span><span></span><span class="stencil-hole"></span>
+          </div>
+          <button id="rotate-bookmark" class="bookmark-grip" type="button" aria-label="책갈피 회전" aria-describedby="song-card-instructions"><span aria-hidden="true">↻</span></button>
+        </div>
+      </div>
+    </div>
+    <p id="song-card-status" class="song-card-status" role="status"></p>
+    <div class="song-card-controls">
+      <button id="place-bookmark" class="quiet-button" type="button" hidden>책갈피 놓기</button>
+      <p id="song-card-instructions" hidden>책갈피를 끌어 옮기고, ↻ 손잡이를 끌어 돌리세요. 키보드는 방향키로 조작할 수 있어요.</p>
+    </div>
+  </dialog>
+
+  <dialog id="restart-dialog" class="dialog" aria-labelledby="restart-title" aria-describedby="restart-description">
+    <h2 id="restart-title">새 게임을 시작할까요?</h2>
+    <p id="restart-description" class="intro-instruction">지금까지의 진행과 찾은 메모가 초기화됩니다.</p>
+    <div class="success-actions"><button id="restart-cancel" class="quiet-button" data-close="restart-dialog" type="button" autofocus>취소</button><button id="restart-confirm" class="primary-button" type="button">새로 시작</button></div>
+    <p id="restart-status" class="small-feedback" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="success-dialog" class="dialog success-dialog" aria-labelledby="success-title"><h2 id="success-title">탈출에 성공했습니다.</h2><p class="success-copy">서재를 나서자 거실 벽난로의 온기가 느껴집니다.</p><div class="flag-box"><code id="flag"></code><button id="copy-flag" class="quiet-button" type="button">복사</button></div><p id="copy-status" class="small-feedback" aria-live="polite"></p><div class="success-actions"><button class="primary-button" data-close="success-dialog" type="button">거실 보기</button><button id="restart-success" class="quiet-button" type="button">새 게임</button></div></dialog>
+  <audio id="audio" preload="none"></audio>
+  <noscript><p class="noscript">이 방을 탐색하려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
+</body>
+</html>
