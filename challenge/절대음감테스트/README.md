@@ -9,7 +9,7 @@ MIDI 파일에서 빠진 음을 찾아 두 단계의 테스트를 통과하는 �
 저장소를 클론하고 Docker를 실행한 상태에서 아래 명령을 입력합니다.
 
 ```sh
-cd challenge/absolute-pitch
+cd challenge/절대음감테스트
 docker compose up --build -d
 ```
 
