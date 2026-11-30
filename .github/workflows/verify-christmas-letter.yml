@@ -1,0 +1,30 @@
+name: Verify Christmas letter container
+on:
+  push:
+    branches: [codex/verify-christmas-letter-7e78d62]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: challenge/christmas-letter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the challenge
+        run: docker compose up --build --detach --wait --wait-timeout 90
+      - name: Check the envelope and submission
+        run: |
+          test "$(curl -fsS http://localhost:8022/healthz)" = ok
+          curl -fsS http://localhost:8022/ -o /tmp/letter.html
+          cmp static/index.html /tmp/letter.html
+          curl -fsS http://localhost:8022/envelope.jpg -o /tmp/envelope.jpg
+          cmp static/envelope.jpg /tmp/envelope.jpg
+          test "$(curl -fsS --data-binary 'incorrect' http://localhost:8022/check)" = '{"correct":false}'
+      - name: Stop the challenge
+        if: always()
+        run: docker compose down
