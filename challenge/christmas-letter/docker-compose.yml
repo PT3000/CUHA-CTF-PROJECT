@@ -1,0 +1,6 @@
+services:
+  christmas-letter:
+    build: .
+    ports:
+      - "${CHRISTMAS_LETTER_PORT:-8022}:8022"
+    restart: unless-stopped
