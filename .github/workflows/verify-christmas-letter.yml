@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 5
     defaults:
       run:
-        working-directory: challenge/christmas-letter
+        working-directory: 'challenge/암호화된 크리스마스 편지'
     steps:
       - uses: actions/checkout@v4
         with:
