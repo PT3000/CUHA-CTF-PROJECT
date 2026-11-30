@@ -70,6 +70,50 @@
     header .story { max-width: 59ch; margin-top: 10px; color: #e1e9d9; font-size: 1rem; line-height: 1.65; word-break: keep-all; }
     .letter { box-shadow: 0 9px 24px #091c1955; }
     .pad { border-top: 5px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, repeating-linear-gradient(125deg, #852d3b 0 12px, #e7d6b7 12px 19px, #2d5745 19px 31px, #e7d6b7 31px 38px) border-box; }
+    .delivery-card {
+      width: min(25rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto;
+      margin: auto; padding: 0; border: 1px solid #cfb984; border-radius: 12px;
+      color: var(--text); background: var(--paper); text-align: center; box-shadow: 0 24px 80px #061a17a6;
+    }
+    .delivery-card::backdrop { background: #061c18bd; }
+    .delivery-art {
+      position: relative; display: grid; place-items: end center; overflow: hidden; isolation: isolate;
+      height: 9.5rem; padding-bottom: 1rem; border-bottom: 3px double #c5a96b;
+      background: radial-gradient(ellipse at 50% 110%, #497461, #1c4339 65%, #14342e);
+    }
+    .delivery-art::before {
+      content: ""; position: absolute; z-index: -1; inset: -48px 0 0;
+      background-image: radial-gradient(circle at 7px 12px, #fff8e8 1px, transparent 1.7px),
+        radial-gradient(circle at 29px 36px, #f1d89b 1.4px, transparent 2px);
+      background-size: 53px 48px, 79px 48px; opacity: .75;
+    }
+    .delivery-envelope { position: relative; width: 7.5rem; height: 4.4rem; background: #9c3847; border-radius: 3px; }
+    .delivery-envelope::before, .delivery-envelope::after { content: ""; position: absolute; inset: 0; }
+    .delivery-envelope::before {
+      background: #a74852; clip-path: polygon(0 0, 100% 0, 50% 83%); transform: scaleY(-1); transform-origin: top;
+    }
+    .delivery-envelope::after {
+      background: linear-gradient(32deg, #923644 49%, transparent 50%), linear-gradient(-32deg, #b34e59 49%, transparent 50%);
+      border-radius: 3px;
+    }
+    .delivery-note {
+      position: absolute; inset: -1.25rem .6rem .4rem; padding-top: .3rem; border-radius: 2px;
+      color: #8a6230; background: #fff3d7; font: 1.6rem/1.15 Georgia, serif;
+    }
+    .delivery-message { padding: 1.5rem clamp(1rem, 5vw, 2rem) 1.7rem; word-break: keep-all; }
+    .delivery-message h2 { color: #224a3d; font: 700 clamp(1.6rem, 5vw, 2rem)/1.25 "Batang", "Nanum Myeongjo", serif; }
+    .delivery-message p { margin: .65rem 0 1.25rem; }
+    .delivery-message button { min-height: 44px; padding-inline: 1.25rem; }
+    @media (prefers-reduced-motion: no-preference) {
+      .delivery-card[open] { animation: card-arrives .3s ease-out; }
+      .delivery-card[open] .delivery-art::before { animation: card-snow 1.6s linear 2; }
+      .delivery-card[open] .delivery-envelope::before { animation: flap-opens .65s ease-in-out both; }
+      .delivery-card[open] .delivery-note { animation: note-rises .5s .35s ease-out both; }
+    }
+    @keyframes card-arrives { from { opacity: 0; transform: translateY(9px); } }
+    @keyframes card-snow { to { transform: translateY(48px); } }
+    @keyframes flap-opens { from { transform: scaleY(1); z-index: 2; } 54% { transform: scaleY(0); z-index: 2; } 55% { z-index: 0; } to { transform: scaleY(-1); } }
+    @keyframes note-rises { from { transform: translateY(1.6rem); } }
     @media (max-width: 850px) {
       main { width: min(680px, 100% - 30px); padding-top: 24px; }
       .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -122,6 +166,16 @@
       </div>
     </div>
   </main>
+  <dialog class="delivery-card" id="celebration" aria-labelledby="celebration-title" aria-describedby="celebration-message">
+    <div class="delivery-art" aria-hidden="true">
+      <div class="delivery-envelope"><span class="delivery-note">✦</span></div>
+    </div>
+    <div class="delivery-message">
+      <h2 id="celebration-title">해독을 축하해요!</h2>
+      <p id="celebration-message">덕분에 마지막 크리스마스 편지가 제시간에 도착했어요. 메리 크리스마스!</p>
+      <form method="dialog"><button class="primary" type="submit" autofocus>편지 닫기</button></form>
+    </div>
+  </dialog>
   <script>
     (() => {
       const fragments = [
@@ -136,6 +190,7 @@
       const copy = byId('copy');
       const status = byId('status');
       const feedback = byId('feedback');
+      const celebration = byId('celebration');
       const initialStatus = status.textContent;
       const found = new Set();
       let active = null;
@@ -217,6 +272,7 @@
 
       byId('answer-form').addEventListener('submit', async (event) => {
         event.preventDefault();
+        const submitter = event.submitter || event.currentTarget.querySelector('button');
         const attempt = ++submission;
         const candidate = answer.value.trim();
         let correct = false;
@@ -235,10 +291,15 @@
         feedback.textContent = correct ? '정답입니다. 크리스마스 편지의 배달 문구를 복원했습니다.' : '틀렸습니다. 조각 순서, 이동 칸 수, 원래 철자를 확인하세요.';
         feedback.hidden = false;
         feedback.classList.toggle('correct', correct);
+        if (correct === true && !celebration.open) {
+          submitter.focus({ preventScroll: true });
+          celebration.showModal();
+        }
       });
 
       byId('reset').addEventListener('click', () => {
         submission++;
+        if (celebration.open) celebration.close();
         window.getSelection().removeAllRanges();
         found.clear();
         for (const fragment of fragments) {
