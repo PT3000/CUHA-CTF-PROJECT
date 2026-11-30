@@ -23,8 +23,9 @@ jobs:
       - name: Start a clean checkout and check port 8010
         run: |
           docker compose up -d --build
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 \
-            http://127.0.0.1:8010/api/state | jq -e '.solved == 0 and .letters[0].filename == "letter_01_chimney.txt" and (.letters | length == 1)'
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
+            --output "$RUNNER_TEMP/santa-state.json" http://127.0.0.1:8010/api/state
+          jq -e '.solved == 0 and .letters[0].filename == "letter_01_chimney.txt" and (.letters | length == 1)' "$RUNNER_TEMP/santa-state.json"
           curl --fail --silent http://127.0.0.1:8010/ | grep 'id="shell-form"'
       - if: failure()
         run: docker compose logs --no-color
