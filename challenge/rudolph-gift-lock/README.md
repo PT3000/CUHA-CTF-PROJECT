@@ -28,4 +28,4 @@ Docker Desktop을 실행한 뒤 `compose.yaml`이 있는 폴더에서 실행합�
 docker compose --env-file .env.example up -d --no-build
 ```
 
-[http://localhost:8012/](http://localhost:8012/)로 접속합니다. 같은 네트워크의 다른 기기에서는 `http://<Kali IP>:8012/`를 엽니다. 종료하려면 `docker compose down`을 실행합니다.
+[http://localhost:8012/](http://localhost:8012/)로 접속합니다. 같은 네트워크의 다른 기기에서는 `http://ip주소:8012/`를 엽니다. 종료하려면 `docker compose down`을 실행합니다.
