@@ -5,7 +5,6 @@
 플래그를 획득한다.
 
 - **카테고리:** Web / Misc (Steganography)
-- **정답:** `MERRYCHRISTMAS`
 - **플래그:** `.env` 파일의 `FLAG` 값 (기본 `xmas{...}`)
 
 ## 동작 방식 / 보안
@@ -16,7 +15,6 @@
 - 플래그는 코드에 하드코딩하지 않고 **환경변수 `FLAG`** 에서 읽는다. `FLAG`가
   없으면 서버는 에러로 즉시 종료된다.
 - 입력 정규화: 앞뒤·중간 공백을 모두 제거하고 대문자로 변환해 비교하므로
-  `merry christmas`, `MerryChristmas`, `MERRYCHRISTMAS` 모두 정답으로 처리된다.
 - 입력이 **100자를 초과**하면 오답 처리된다.
 - 비교는 `hmac.compare_digest`로 타이밍 공격을 방지한다.
 - Jinja2 autoescape가 켜져 있어(`|safe` 미사용) 입력값 반사로 인한 XSS가 없다.
@@ -61,9 +59,9 @@ pip install -r requirements.txt
 
 # FLAG 환경변수가 반드시 필요하다(없으면 서버가 종료됨)
 # Linux/macOS
-export FLAG='xmas{2pdDohMDuwiLRWi1}'
+export FLAG='FLAG{test8}'
 # Windows PowerShell
-#   $env:FLAG = 'xmas{2pdDohMDuwiLRWi1}'
+#   $env:FLAG = 'FLAG{test8}'
 
 python app.py
 # http://localhost:5000

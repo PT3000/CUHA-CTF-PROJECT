@@ -199,7 +199,7 @@ class CakeHandler(BaseHTTPRequestHandler):
         if error:
             self.send_json(422, {"error": error})
             return
-        flag = os.getenv("CAKE_FLAG") or "CTF{cake_workshop_local_demo}"
+        flag = os.getenv("CAKE_FLAG") or "FLAG{test29}"
         self.send_json(200, {"flag": flag})
 
     def handle_request(self):

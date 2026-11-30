@@ -149,7 +149,7 @@ def clear():
 
     cleared, _reason = simulate(moves)
     if cleared:
-        flag = os.environ.get("FLAG", "xmas{Home_a10ne}")
+        flag = os.environ.get("FLAG", "FLAG{test9}")
         return jsonify({"success": True, "flag": flag})
     return jsonify({"success": False, "message": "탈출에 실패했습니다. 다시 시도하세요."})
 

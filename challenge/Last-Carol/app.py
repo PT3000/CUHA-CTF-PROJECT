@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
-FLAG_HASH = "578e0aac0a542dec67104f260ce3e80669b2d262ee3d94cfcd19e26f332dc8f3"
+FLAG_HASH = "d0735ec85150dccca0ea9b1dfd6a3e47d3fa39c466106cbd7957c9243ad57bf1"
 MAX_FLAG_BYTES = 4096
 PUBLIC_DIRECTORY = Path(__file__).resolve().parent / "public"
 

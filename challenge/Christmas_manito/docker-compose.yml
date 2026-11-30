@@ -6,6 +6,6 @@ services:
       - "${PORT:-8004}:5000"
     environment:
       # 실제 대회에서는 아래 값을 반드시 교체한다.
-      - FLAG=${FLAG:-xmas{RuR7TFYlGRvBnflO}}
+      - FLAG=${FLAG:-FLAG{test2}}
       - SECRET_KEY=${SECRET_KEY:-}
     restart: unless-stopped

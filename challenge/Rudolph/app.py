@@ -4,6 +4,7 @@
 정답 문자열과 플래그는 어떤 응답에도(HTML/JS/헤더) 노출되지 않는다.
 단, 정답을 맞춘 참가자에게만 플래그가 표시된다.
 """
+import hashlib
 import hmac
 import os
 import threading
@@ -15,7 +16,7 @@ from flask import Flask, render_template, request
 # --- 설정 ---------------------------------------------------------------
 # 정답은 서버 코드에만 존재한다(정규화된 형태로 저장).
 # 클라이언트로는 절대 전송되지 않는다.
-_ANSWER_NORMALIZED = "MERRYCHRISTMAS"
+_ANSWER_SHA256 = "222f826ecec37a9f665abed7c73f9f5862af98b9f602211fb88493e69b35f4d8"
 
 # 플래그는 코드에 넣지 않고 환경변수에서만 읽는다.
 FLAG = os.environ.get("FLAG")
@@ -88,7 +89,7 @@ def _is_correct(raw: str) -> bool:
         return False
     guess = _normalize(raw)
     # 타이밍 공격 방지를 위해 compare_digest 사용
-    return hmac.compare_digest(guess, _ANSWER_NORMALIZED)
+    return hmac.compare_digest(hashlib.sha256(guess.encode()).hexdigest(), _ANSWER_SHA256)
 
 
 # --- 라우트 -------------------------------------------------------------

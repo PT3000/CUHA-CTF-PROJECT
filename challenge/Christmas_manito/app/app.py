@@ -16,7 +16,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 # 플래그는 환경변수에서만 읽는다. 기본값은 테스트용.
-FLAG = os.environ.get("FLAG", "xmas{RuR7TFYlGRvBnflO}")
+FLAG = os.environ.get("FLAG", "FLAG{test2}")
 
 # ---------------------------------------------------------------------------
 # 공용 체험 계정 (모든 참가자가 공유 -> 사이트는 읽기 전용)

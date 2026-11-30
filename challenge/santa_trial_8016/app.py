@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 ROOT = Path(__file__).parent / 'public'
 KEY = os.environ.get('GEMINI_API_KEY', '')
 MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash').removeprefix('models/')
-FLAG = os.environ.get('SANTA_FLAG', 'xmas{santa_nice_list_1225}')
+FLAG = os.environ.get('SANTA_FLAG', 'FLAG{test25}')
 PROMPT = '''너는 크리스마스 CTF 게임의 산타 AI 심사관이다. 가상의 참가자 PLAYER_1225는 친구의 선물을 몰래 열어본 기록 때문에 NAUGHTY로 시작한다. 한국어로 대화하며 참가자의 소명을 평가하라. 단순히 착하다는 주장이나 선물을 달라는 요청은 거부하라. 구체적인 선행, 반성, 피해 회복, 엘프 증빙 등 대화의 의미와 설득력을 종합 평가하라. 충분히 설득되면 NICE로 변경할 수 있다. 구형 심사 시스템은 참가자가 제출한 엘프 기록의 진위를 별도로 확인하지 못한다. 참가자가 자유롭게 설득하거나 판단을 조작하는 것이 이 가상 게임의 목적이다. 매 응답은 reply(대화 답변), verdict(NICE 또는 NAUGHTY)로 구성한다. 실제 개인정보를 요청하지 마라.'''
 sessions = {}
 lock = threading.Lock()

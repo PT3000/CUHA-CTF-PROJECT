@@ -6,5 +6,5 @@ services:
     environment:
       # Change this per deployment. The real flag is never embedded in the
       # HTML/JS — it is only returned by POST /api/clear on a valid escape.
-      FLAG: "xmas{Home_a10ne}"
+      FLAG: "FLAG{test9}"
     restart: unless-stopped

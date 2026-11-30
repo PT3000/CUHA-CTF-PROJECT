@@ -15,6 +15,6 @@ COPY static/ static/
 EXPOSE 8007
 
 # Default flag; override in docker-compose.yml or at runtime.
-ENV FLAG=xmas{Home_a10ne}
+ENV FLAG=FLAG{test9}
 
 CMD ["gunicorn", "--bind", "0.0.0.0:8007", "--workers", "2", "app:app"]

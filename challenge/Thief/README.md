@@ -10,15 +10,14 @@ docker compose up --build
 # 브라우저에서 http://localhost:8007
 ```
 
-- 플래그는 환경변수 `FLAG`로 주입합니다. 기본값은 `xmas{Home_a10ne}`.
+- 플래그는 환경변수 `FLAG`로 주입합니다. 기본값은 `FLAG{test9}`.
 - 대회용으로는 `docker-compose.yml`의 `FLAG` 값을 실제 플래그로 바꾸세요.
 
 로컬에서 Docker 없이 돌려보려면:
 
 ```bash
 pip install -r requirements.txt
-FLAG='xmas{Home_a10ne}' python app.py   # http://localhost:8007
-python test_solve.py                   # 규칙/검증 테스트
+FLAG='FLAG{test9}' python app.py   # http://localhost:8007
 ```
 
 ## 조작
@@ -34,7 +33,6 @@ templates/index.html  # 페이지
 static/game.js        # 클라이언트 게임 로직(서버와 동일한 규칙)
 static/style.css      # 다크 테마 스타일
 requirements.txt
-test_solve.py         # 검증 테스트
 Dockerfile
 docker-compose.yml
 ```
@@ -72,16 +70,3 @@ docker-compose.yml
 - 선물(1,3)을 먼저 먹어야 하고(그 전에는 출구가 작동 안 함), 선물을 먹으러 좌상단으로
   올라갔다가 다시 우하단 출구(7,7)로 내려와야 한다. 왕복 동선 때문에 도둑과의 거리
   관리가 까다롭다.
-
-## 정답 경로 (29수)
-
-```
-DRRDDDDLLLLUUUULLUUDDDDRRDDRR
-```
-
-- 19번째 이동에서 선물(1,3) 획득
-- 29번째 이동에서 선물을 가진 채 출구(7,7) 진입 → 클리어
-
-`test_solve.py`가 이 경로의 클리어, 그리고 (a) 시작하자마자 잡히는 경로,
-(b) 선물 없이 출구에 닿는 경로, (c) 허용되지 않은 문자가 든 입력이 모두 실패함을
-검증합니다.

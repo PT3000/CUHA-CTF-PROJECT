@@ -24,6 +24,6 @@ class Handler(BaseHTTPRequestHandler):
    n=int(self.headers.get('Content-Length','0'));assert 0<n<=4096
    data=json.loads(self.rfile.read(n))
    if data.get('code')!='7319':return self.reply(403,{'error':'ACCESS DENIED'})
-   return self.reply(200,{'flag':os.getenv('XMAS_FLAG','xmas{path_traversal_escape_7319}')})
+   return self.reply(200,{'flag':os.getenv('XMAS_FLAG','FLAG{test24}')})
   except Exception:return self.reply(400,{'error':'Invalid request'})
 ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8015'))),Handler).serve_forever()

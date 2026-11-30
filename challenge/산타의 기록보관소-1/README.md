@@ -17,12 +17,3 @@ docker compose up -d --build --wait
 ```
 
 브라우저에서 [http://127.0.0.1:8009/](http://127.0.0.1:8009/)를 엽니다. 종료할 때는 `docker compose stop`을 실행합니다.
-
-## 정답 플래그
-
-<details>
-<summary>정답 보기</summary>
-
-`FLAG{READ_THE_COMMENTS}`
-
-</details>
