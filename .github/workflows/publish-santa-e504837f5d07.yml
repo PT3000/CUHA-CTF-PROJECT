@@ -1,0 +1,54 @@
+name: 산타 게임 컨테이너 게시
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-santa-e504837f5d07.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: ghcr.io/pt3000/santas-secret-letters
+      TAG: e504837f5d07
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: e504837f5d076ff7109ae3ab66cc212c3521cca2
+          persist-credentials: false
+      - name: Build the Docker image
+        run: |
+          docker build --platform linux/amd64 \
+            --label org.opencontainers.image.title="산타의 비밀 배달 지령서" \
+            --label org.opencontainers.image.source="https://github.com/PT3000/CUHA-CTF-PROJECT" \
+            --label org.opencontainers.image.revision="e504837f5d076ff7109ae3ab66cc212c3521cca2" \
+            -t "$IMAGE:$TAG" -t "$IMAGE:latest" "challenge/산타의 비밀 배달 지령서"
+          docker image inspect --format '{{.Id}}' "$IMAGE:$TAG" > "$RUNNER_TEMP/santa-image-id"
+      - name: Save a loadable image
+        run: docker save "$IMAGE:$TAG" "$IMAGE:latest" | gzip -1 > "$RUNNER_TEMP/santas-secret-letters.tar.gz"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: santas-secret-letters-linux-amd64
+          path: ${{ runner.temp }}/santas-secret-letters.tar.gz
+          compression-level: 0
+          retention-days: 30
+      - name: Push and pull the tagged image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"
+          docker image rm "$IMAGE:$TAG" "$IMAGE:latest"
+          docker pull "$IMAGE:latest"
+          test "$(docker image inspect --format '{{.Id}}' "$IMAGE:latest")" = "$(cat "$RUNNER_TEMP/santa-image-id")"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:latest"
+      - name: Verify the published image on port 8010
+        run: |
+          docker run -d --name santa-check --read-only -v santa-check-data:/var/lib/santa -p 127.0.0.1:8010:8010 "$IMAGE:latest"
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
+            --output "$RUNNER_TEMP/state.json" http://127.0.0.1:8010/api/state
+          jq -e '.solved == 0 and (.letters | length) == 1 and .letters[0].filename == "letter_01_chimney.txt"' "$RUNNER_TEMP/state.json"
+          curl --fail --silent http://127.0.0.1:8010/ | grep -F 'id="shell-form"'
