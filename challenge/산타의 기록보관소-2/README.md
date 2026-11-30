@@ -7,7 +7,7 @@
 이 폴더에 `.env`를 만들고 `EXPECTED_FLAG`에 운영진이 정한 플래그를 입력합니다.
 
 ```dotenv
-EXPECTED_FLAG=FLAG{...}
+EXPECTED_FLAG=XMAS{...}
 ```
 
 같은 폴더에서 실행합니다.
