@@ -53,4 +53,4 @@ createServer((req, res) => {
   const [contentType, body] = resource;
   res.writeHead(200, { 'Content-Type': contentType, 'Content-Length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
-}).listen(Number(process.env.PORT || 8022), '0.0.0.0');
+}).listen(Number(process.env.PORT || 8009), '0.0.0.0');

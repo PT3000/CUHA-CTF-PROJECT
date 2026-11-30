@@ -19,12 +19,23 @@ jobs:
         run: docker compose up --build --detach --wait --wait-timeout 90
       - name: Check the envelope and submission
         run: |
-          test "$(curl -fsS http://localhost:8022/healthz)" = ok
-          curl -fsS http://localhost:8022/ -o /tmp/letter.html
+          test ! -e ../christmas-letter.zip
+          test "$(curl -fsS http://localhost:8009/healthz)" = ok
+          curl -fsS http://localhost:8009/ -o /tmp/letter.html
           cmp static/index.html /tmp/letter.html
-          curl -fsS http://localhost:8022/envelope.jpg -o /tmp/envelope.jpg
+          curl -fsS http://localhost:8009/envelope.jpg -o /tmp/envelope.jpg
           cmp static/envelope.jpg /tmp/envelope.jpg
-          test "$(curl -fsS --data-binary 'incorrect' http://localhost:8022/check)" = '{"correct":false}'
+          test "$(curl -fsS --data-binary 'incorrect' http://localhost:8009/check)" = '{"correct":false}'
+      - name: Check 8009 with a second loopback-only service
+        run: |
+          image=$(docker compose images -q christmas-letter)
+          docker compose down
+          docker run -d --rm --name loopback-check -p 127.0.0.1:8009:8009 "$image"
+          export CHRISTMAS_LETTER_BIND=$(hostname -I | awk '{print $1}')
+          docker compose up -d --wait --wait-timeout 90
+          test "$(curl --noproxy '*' -fsS "http://$CHRISTMAS_LETTER_BIND:8009/healthz")" = ok
+          test "$(curl -fsS http://127.0.0.1:8009/healthz)" = ok
+          docker stop loopback-check
       - name: Stop the challenge
         if: always()
         run: docker compose down
