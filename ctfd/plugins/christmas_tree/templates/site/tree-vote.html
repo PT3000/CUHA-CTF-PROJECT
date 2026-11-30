@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set title = "크리스마스 트리 투표" %}
+
+{% block stylesheets %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ url_for('christmas_tree.asset', name='demo.css') }}?v=40cd4c985d14">
+{% endblock %}
+
+{% block content %}
+<div class="christmas-tree" lang="ko">
+  <div class="tree-page-content tree-ballot">
+    <header class="intro">
+      <h1>{{ '트리 투표 관리' if manage else '크리스마스 트리 투표' }}</h1>
+      {% if not manage %}<a class="tree-jump" href="{{ url_for('christmas_tree.page') }}">트리 꾸미기</a>{% endif %}
+    </header>
+
+    {% if manage %}
+      <section class="panel ballot-notice" aria-label="투표 진행 상태">
+        {% if stage == 'submitting' %}
+          <p>{{ entry_count }}팀이 트리 사진을 제출했어요. 투표를 열면 사진 제출이 마감돼요.</p>
+          <form method="post">
+            <input type="hidden" name="nonce" value="{{ session.get('nonce', '') }}">
+            <button class="tree-jump ballot-action" name="step" value="open" {% if entry_count < 2 %}disabled{% endif %}>투표 시작</button>
+          </form>
+          {% if entry_count < 2 %}<p>두 팀 이상 제출하면 투표를 열 수 있어요.</p>{% endif %}
+        {% elif stage == 'voting' %}
+          <p>투표가 진행 중이에요. 마감하면 팀별 득표가 표시돼요.</p>
+          <form method="post">
+            <input type="hidden" name="nonce" value="{{ session.get('nonce', '') }}">
+            <button class="tree-jump ballot-action" name="step" value="close">투표 마감</button>
+          </form>
+        {% else %}
+          <h2>최종 집계</h2>
+          <table class="table">
+            <thead><tr><th scope="col">팀</th><th scope="col">득표</th></tr></thead>
+            <tbody>
+              {% for row in results %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.votes }}</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      </section>
+    {% elif stage == 'voting' %}
+      <p class="ballot-message" role="status">{{ '투표를 완료했어요.' if voted else '마음에 드는 트리에 한 표를 주세요. 투표는 익명으로 진행돼요.' }}</p>
+      <div class="ballot-grid">
+        {% for candidate in candidates %}
+          <article class="panel ballot-card">
+            <img src="{{ url_for('tree_contest.entry_image', entry_id=candidate.id) }}" alt="{{ candidate.name }} 트리 사진" loading="lazy" decoding="async">
+            <div class="ballot-card-footer">
+              <h2>{{ candidate.name }}</h2>
+              {% if candidate.own %}
+                <span>우리 팀</span>
+              {% elif not voted %}
+                <form method="post">
+                  <input type="hidden" name="nonce" value="{{ session.get('nonce', '') }}">
+                  <button class="tree-jump ballot-action" name="entry" value="{{ candidate.id }}" aria-label="{{ candidate.name }} 팀에 투표하기">투표하기</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="panel ballot-notice">{{ '트리 투표가 마감됐어요.' if stage == 'closed' else '트리 제출이 끝나면 투표가 열려요.' }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -35,7 +35,7 @@ ASSETS = Path(__file__).resolve().with_name("assets")
 TREE_TEMPLATE = "plugins/christmas_tree/templates/site/tree.html"
 GIFT_ORNAMENT_IDS = ("1", "2", "3", "4", "5")
 CORD_IDS = {"8", "9"}
-DEMO_GROWTH_THRESHOLDS = (0, 3, 6, 10, 15)
+TREE_STYLE_COUNT = 5
 MAX_PLACEMENTS = 256
 MAX_ACTION_BYTES = 96 * 1024
 ASSET_REFERENCE = re.compile(
@@ -167,14 +167,10 @@ def _team_solve_progress(team_id, challenge_ids):
         Solves.team_id == team_id,
         Solves.challenge_id.in_(eligible.statement),
     )
-    thresholds = (
-        [(total * threshold + 14) // 15 for threshold in DEMO_GROWTH_THRESHOLDS]
-        if total else list(DEMO_GROWTH_THRESHOLDS)
-    )
-    return {challenge_id for (challenge_id,) in confirmed}, total, thresholds
+    return {challenge_id for (challenge_id,) in confirmed}, total
 
 
-def _solve_updates(snapshot, confirmed, thresholds, points_per_solve):
+def _solve_updates(snapshot, confirmed, points_per_solve):
     updates = {}
     rewarded = set(snapshot["rewardedChallengeIds"])
     new_ids = confirmed - rewarded
@@ -183,11 +179,7 @@ def _solve_updates(snapshot, confirmed, thresholds, points_per_solve):
         updates["points"] = snapshot["points"] + len(new_ids) * points_per_solve
         updates["pendingGifts"] = snapshot["pendingGifts"] + len(new_ids)
 
-    maximum_growth = sum(threshold <= len(confirmed) for threshold in thresholds)
-    if snapshot["growth"] > maximum_growth:
-        updates["growth"] = maximum_growth
-        updates["layoutVersion"] = snapshot["layoutVersion"] + 1
-    return updates, maximum_growth
+    return updates
 
 
 def _purchase(snapshot, payload, catalogue):
@@ -248,15 +240,15 @@ def _coordinate(placement, key):
     return value
 
 
-def _save_layout(snapshot, payload, catalogue, maximum_growth):
+def _save_layout(snapshot, payload, catalogue):
     version = payload.get("layoutVersion")
     if type(version) is not int or version != snapshot["layoutVersion"]:
         raise TreeError("다른 팀원이 트리를 먼저 저장했어요. 최신 배치를 확인해 주세요.", 409)
 
     growth = payload.get("growth")
     placements = payload.get("placements")
-    if type(growth) is not int or not 1 <= growth <= maximum_growth:
-        raise TreeError("지금 선택할 수 없는 트리 단계예요.")
+    if type(growth) is not int or not 1 <= growth <= TREE_STYLE_COUNT:
+        raise TreeError("선택할 수 없는 트리 종류예요.")
     if not isinstance(placements, list) or len(placements) > MAX_PLACEMENTS:
         raise TreeError(f"장식은 최대 {MAX_PLACEMENTS}개까지 놓을 수 있어요.")
 
@@ -297,7 +289,7 @@ def _save_layout(snapshot, payload, catalogue, maximum_growth):
         snapshot["layoutVersion"] += 1
 
 
-def _apply_action(snapshot, payload, catalogue, maximum_growth):
+def _apply_action(snapshot, payload, catalogue):
     action = payload.get("action")
     if action == "purchase":
         _purchase(snapshot, payload, catalogue)
@@ -306,7 +298,7 @@ def _apply_action(snapshot, payload, catalogue, maximum_growth):
     elif action == "open-gift":
         return _open_gift(snapshot)
     elif action == "save-layout":
-        _save_layout(snapshot, payload, catalogue, maximum_growth)
+        _save_layout(snapshot, payload, catalogue)
     else:
         raise TreeError("알 수 없는 트리 작업이에요.")
 
@@ -317,12 +309,13 @@ def _json(payload, status=200):
     return response, status
 
 
-def _serialize(snapshot, confirmed, total, thresholds, team_name):
+def _serialize(snapshot, confirmed, total, team_name):
     state = {key: value for key, value in snapshot.items() if key != "rewardedChallengeIds"}
     state.update(
         solved=len(confirmed),
         total=total,
-        growthThresholds=thresholds,
+        # Already-open tree pages still read this field until they reload.
+        growthThresholds=[0] * TREE_STYLE_COUNT,
         maxPlacements=MAX_PLACEMENTS,
         csrfToken=session.get("nonce"),
         challengeUrl=url_for("challenges.listing"),
@@ -341,10 +334,10 @@ def _team_request(payload=None):
     if payload is None:
         row = TreeState.query.filter_by(team_id=team_id).one_or_none()
         if row is not None:
-            confirmed, total, thresholds = _team_solve_progress(team_id, settings.challenge_ids)
-            updates, _ = _solve_updates(row.snapshot, confirmed, thresholds, settings.points_per_solve)
+            confirmed, total = _team_solve_progress(team_id, settings.challenge_ids)
+            updates = _solve_updates(row.snapshot, confirmed, settings.points_per_solve)
             if not updates:
-                return _json({"state": _serialize(row.snapshot, confirmed, total, thresholds, team_name)})
+                return _json({"state": _serialize(row.snapshot, confirmed, total, team_name)})
 
         # End the unlocked read transaction before re-reading the rows under lock.
         db.session.rollback()
@@ -362,14 +355,14 @@ def _team_request(payload=None):
             return _json({"error": "이 팀은 트리 꾸미기를 이용할 수 없어요."}, 403)
         row = TreeState.query.filter_by(team_id=team_id).with_for_update().one_or_none()
         snapshot = deepcopy(row.snapshot) if row else _initial_snapshot(settings.starting_points)
-        confirmed, total, thresholds = _team_solve_progress(team_id, settings.challenge_ids)
-        updates, maximum_growth = _solve_updates(snapshot, confirmed, thresholds, settings.points_per_solve)
+        confirmed, total = _team_solve_progress(team_id, settings.challenge_ids)
+        updates = _solve_updates(snapshot, confirmed, settings.points_per_solve)
         snapshot.update(updates)
 
         error = reward = None
         if payload is not None:
             try:
-                reward = _apply_action(snapshot, payload, settings.catalogue, maximum_growth)
+                reward = _apply_action(snapshot, payload, settings.catalogue)
             except TreeError as caught:
                 error = caught
 
@@ -392,7 +385,7 @@ def _team_request(payload=None):
                 continue
             raise
 
-        result = {"state": _serialize(snapshot, confirmed, total, thresholds, team_name)}
+        result = {"state": _serialize(snapshot, confirmed, total, team_name)}
         if error:
             result["error"] = str(error)
             return _json(result, error.status)
@@ -406,14 +399,19 @@ def _team_request(payload=None):
 @blueprint.get("/")
 def page():
     try:
-        _team_identity()
+        team_id, _ = _team_identity()
     except TeamRequired:
         return redirect(url_for("teams.private", next=request.path))
     except TreeError as error:
         if error.status == 401:
             return redirect(url_for("auth.login", next=request.full_path))
         abort(error.status, description=str(error))
-    return render_template(TREE_TEMPLATE), {"Cache-Control": "private, no-store"}
+    from .contest import submission_status
+
+    submissions_open, tree_submitted = submission_status(team_id)
+    return render_template(
+        TREE_TEMPLATE, submissions_open=submissions_open, tree_submitted=tree_submitted
+    ), {"Cache-Control": "private, no-store"}
 
 
 @blueprint.get("/<path:name>")
@@ -447,6 +445,8 @@ def action():
 
 
 def load(app):
+    from .contest import register_contest
+
     markup, _, _ = app.jinja_loader.get_source(app.jinja_env, TREE_TEMPLATE)
     catalogue = TreeCatalogue(markup)
     missing = {name for name in catalogue.assets if not (ASSETS / name).is_file()}
@@ -466,4 +466,5 @@ def load(app):
     )
     TreeState.__table__.create(bind=db.engine, checkfirst=True)
     app.register_blueprint(blueprint)
+    register_contest(app)
     register_site(app, ASSETS)

@@ -1,6 +1,9 @@
+import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
+
 (() => {
   const treePage = document.querySelector('.christmas-tree');
-  const refreshButton = document.querySelector('#refresh-team');
+  const submitButton = document.querySelector('#submit-tree');
+  const submitStatus = document.querySelector('#tree-submit-status');
   const teamFeedback = document.querySelector('#team-feedback');
   const layoutFeedback = document.querySelector('#layout-feedback');
   const treeTitle = document.querySelector('#tree-title');
@@ -32,7 +35,6 @@
   const treeArt = document.querySelector('#tree-art');
   const lightCords = document.querySelector('#light-cords');
   const growthName = document.querySelector('#growth-name');
-  const growthNext = document.querySelector('#growth-next');
   const growthPicker = document.querySelector('#growth-picker');
   const growthChoices = Array.from(growthPicker.querySelectorAll('button[data-growth-choice]'));
 
@@ -90,7 +92,6 @@
   let points = 0;
   let solved = 0;
   let totalChallenges = 0;
-  let growthThresholds = [0, Infinity, Infinity, Infinity, Infinity];
   let pendingGifts = 0;
   let deliverySlot = 0;
   let csrfToken = '';
@@ -275,10 +276,12 @@
     if (!needsLayout && viewKey === renderedView) return;
 
     ready = true;
+    if (submitButton.dataset.open === 'yes' && !submitButton.hasAttribute('aria-busy')) {
+      submitButton.disabled = false;
+    }
     points = state.points;
     solved = state.solved;
     totalChallenges = state.total;
-    growthThresholds = state.growthThresholds;
     maxPlacements = state.maxPlacements ?? Infinity;
     owned = new Map(Object.entries(state.inventory));
     purchasedEffects = new Set(state.purchasedEffects);
@@ -308,23 +311,21 @@
     renderedView = viewKey;
   }
 
-  async function refreshTeam(notify = false) {
-    if (refreshing || (!notify && pendingRequests)) return;
+  async function refreshTeam() {
+    if (refreshing || pendingRequests) return;
     refreshing = true;
-    refreshButton.disabled = true;
     try {
       await enqueueRequest(async () => {
         const { response, data } = await requestTeam();
         if (!response.ok || !data.state) throw new Error(data.error || '팀 트리 정보를 불러오지 못했어요.');
         const initial = !ready;
         applyTeamState(data.state);
-        if (initial || notify || teamFeedback.dataset.state === 'error') showTeamFeedback('success', '팀 트리와 연동됐어요.');
+        if (initial || teamFeedback.dataset.state === 'error') showTeamFeedback('success', '팀 트리와 연동됐어요.');
       });
     } catch (error) {
       showTeamFeedback('error', error instanceof TypeError ? '서버 연결이 끊겼어요. 잠시 후 다시 시도해 주세요.' : error.message);
     } finally {
       refreshing = false;
-      refreshButton.disabled = false;
     }
   }
 
@@ -368,7 +369,7 @@
   }
 
   async function saveLayout() {
-    if (!layoutDirty) return;
+    if (!layoutDirty) return true;
     layoutDirty = false;
     savingLayout = true;
     try {
@@ -380,17 +381,56 @@
         applyTeamState(data.state, true);
         const conflictMessage = '팀원이 먼저 저장한 배치를 불러왔어요. 방금 변경하려던 장식은 다시 배치해 주세요.';
         setFeedback(layoutFeedback, 'error', response.status === 409 ? conflictMessage : data.error || '배치를 저장하지 못했어요.');
-        return;
+        return false;
       }
       if (!response.ok || !data.state) throw new Error(data.error || '배치를 저장하지 못했어요.');
       layoutVersion = data.state.layoutVersion;
       applyTeamState(data.state);
       if (!layoutDirty) setFeedback(layoutFeedback, 'success', '팀 트리에 저장했어요.');
+      return !layoutDirty;
     } catch {
       layoutDirty = true;
       setFeedback(layoutFeedback, 'error', '배치를 저장하지 못했어요. 연결이 복구되면 다시 시도해요.');
+      return false;
     } finally {
       savingLayout = false;
+    }
+  }
+
+  async function submitTree() {
+    if (!ready || pointer || submitButton.disabled) return;
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+    setFeedback(submitStatus, '', '트리 사진을 제출하는 중이에요.');
+    window.clearTimeout(saveTimer);
+    saveTimer = 0;
+
+    try {
+      await enqueueRequest(async () => {
+        if (pointer || !await saveLayout()) {
+          throw new Error('장식 배치를 먼저 확인해 주세요.');
+        }
+        const image = (await blobDataUrl(await scenePng(1600))).split(',', 2)[1];
+        const response = await fetch(submitButton.dataset.url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          signal: AbortSignal.timeout(15000),
+          headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrfToken },
+          body: JSON.stringify({ image }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 409) submitButton.dataset.open = 'no';
+        if (!response.ok || !result.submitted) {
+          throw new Error(result.error || '트리 사진을 제출하지 못했어요. 다시 시도해 주세요.');
+        }
+      });
+      setFeedback(submitStatus, 'success', '우리 팀 트리를 제출했어요. 마감 전까지 다시 제출할 수 있어요.');
+    } catch (error) {
+      setFeedback(submitStatus, 'error', error instanceof TypeError || error instanceof DOMException
+        ? '트리 사진을 제출하지 못했어요. 다시 시도해 주세요.' : error.message);
+    } finally {
+      submitButton.removeAttribute('aria-busy');
+      submitButton.disabled = submitButton.dataset.open !== 'yes';
     }
   }
 
@@ -661,15 +701,10 @@
   }
 
   function updateGrowthChoices() {
-    const index = growthThresholds.findLastIndex((threshold) => threshold <= solved);
-    const next = growthThresholds[index + 1];
-    growthNext.textContent = !ready ? '' : (Number.isFinite(next) ? `다음 단계까지 ${next - solved}개` : '모든 단계 해금');
-
     for (const button of growthChoices) {
       const choiceIndex = Number(button.dataset.growthChoice) - 1;
-      button.disabled = !ready || choiceIndex > index;
+      button.disabled = !ready;
       button.setAttribute('aria-pressed', String(choiceIndex === growthIndex));
-      if (ready && choiceIndex > 0) button.querySelector('.growth-choice-threshold').textContent = `문제 ${growthThresholds[choiceIndex]}개`;
     }
   }
 
@@ -683,7 +718,7 @@
     growthName.textContent = name;
     const source = treeArt.getAttribute(`data-growth-${level}`);
     if (treeArt.getAttribute('src') !== source) treeArt.src = source;
-    treeArt.alt = `${name} 단계의 크리스마스 트리`;
+    treeArt.alt = `${name} 크리스마스 트리`;
     updateGrowthChoices();
     return true;
   }
@@ -694,7 +729,7 @@
 
     const index = Number(button.dataset.growthChoice) - 1;
     if (selectGrowth(index)) {
-      announce(`${growthStages[index]} 단계로 바꿨어요.`);
+      announce(`${growthStages[index]} 트리로 바꿨어요.`);
       scheduleLayoutSave();
     }
   });
@@ -767,7 +802,7 @@
       revealGift(box, reward);
     }, showTeamFeedback);
     if (opened && keyboard) {
-      const nextControl = openNextGift.disabled || openNextGift.hidden ? refreshButton : openNextGift;
+      const nextControl = openNextGift.disabled || openNextGift.hidden ? document.querySelector('#download-scene') : openNextGift;
       (ornaments.get(receivedOrnament) ?? nextControl).focus({ preventScroll: true });
     }
   }
@@ -1035,7 +1070,7 @@
     scheduleTeamPoll();
   }
 
-  refreshButton.addEventListener('click', () => refreshTeam(true));
+  submitButton.addEventListener('click', submitTree);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopTeamPolling();
     else pollTeam();

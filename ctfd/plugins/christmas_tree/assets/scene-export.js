@@ -1,8 +1,7 @@
-(() => {
+export const { scenePng, blobDataUrl } = (() => {
   const scene = document.querySelector('.tree-scene');
   const button = document.querySelector('#download-scene');
   const status = document.querySelector('#scene-export-status');
-  if (!scene || !button || !status) return;
 
   const svgNamespace = 'http://www.w3.org/2000/svg';
   const editingControls = '#stage-status, [data-cord-end]';
@@ -39,7 +38,10 @@
 
     const response = await fetch(source);
     if (!response.ok) throw new Error('Scene image could not be loaded');
-    const blob = await response.blob();
+    return blobDataUrl(await response.blob());
+  }
+
+  function blobDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
@@ -94,7 +96,7 @@
     return clone;
   }
 
-  async function scenePng() {
+  async function scenePng(maxEdge = Infinity) {
     const { width, height } = scene.getBoundingClientRect();
     if (!width || !height) throw new Error('Scene has no drawable area');
 
@@ -106,8 +108,9 @@
     clone.style.width = `${width}px`;
     clone.style.height = `${height}px`;
     const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil(width * 2);
-    canvas.height = Math.ceil(height * 2);
+    const scale = Math.min(2, maxEdge / Math.max(width, height));
+    canvas.width = Math.ceil(width * scale);
+    canvas.height = Math.ceil(height * scale);
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas is unavailable');
 
@@ -159,4 +162,6 @@
       button.disabled = false;
     }
   });
+
+  return { scenePng, blobDataUrl };
 })();

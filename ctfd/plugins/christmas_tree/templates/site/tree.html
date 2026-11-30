@@ -3,13 +3,13 @@
 
 {% block stylesheets %}
   {{ super() }}
-  <link rel="stylesheet" href="./demo.css?v=e84c5d40e336">
+  <link rel="stylesheet" href="./demo.css?v=40cd4c985d14">
 {% endblock %}
 
 {% block scripts %}
   {{ super() }}
-  <script src="./demo.js?v=1edbf95f389a" defer></script>
-  <script src="./scene-export.js?v=813a57f42649" defer></script>
+  <link rel="modulepreload" href="./scene-export.js?v=b02204d4f48e">
+  <script type="module" src="./demo.js?v=3cfbc0ac9fd1"></script>
 {% endblock %}
 
 {% block content %}
@@ -30,7 +30,7 @@
     <div class="intro">
       <div>
         <h1>크리스마스 트리 꾸미기</h1>
-        <p>플래그로 묘목을 세계수로 키우고, 장식으로 겨울 풍경을 꾸며 보세요.</p>
+        <p>원하는 트리를 고르고, 장식으로 겨울 풍경을 꾸며 보세요.</p>
       </div>
     </div>
 
@@ -49,16 +49,15 @@
             </div>
           </div>
           <div class="tree-heading-stats">
-            <span class="count" id="growth-next"></span>
             <div class="count">배치 <strong id="placed-count">0</strong>개</div>
           </div>
         </div>
-        <div id="growth-picker" role="group" aria-label="트리 단계 선택">
-          <button type="button" data-growth-choice="1" aria-pressed="true"><span class="growth-choice-name">묘목</span><span class="growth-choice-threshold">기본</span></button>
-          <button type="button" data-growth-choice="2" aria-pressed="false" disabled><span class="growth-choice-name">어린 전나무</span><span class="growth-choice-threshold"></span></button>
-          <button type="button" data-growth-choice="3" aria-pressed="false" disabled><span class="growth-choice-name">성탄 전나무</span><span class="growth-choice-threshold"></span></button>
-          <button type="button" data-growth-choice="4" aria-pressed="false" disabled><span class="growth-choice-name">별빛 전나무</span><span class="growth-choice-threshold"></span></button>
-          <button type="button" data-growth-choice="5" aria-pressed="false" disabled><span class="growth-choice-name">세계수</span><span class="growth-choice-threshold"></span></button>
+        <div id="growth-picker" role="group" aria-label="트리 종류 선택">
+          <button type="button" data-growth-choice="1" aria-pressed="true" disabled><span class="growth-choice-name">묘목</span></button>
+          <button type="button" data-growth-choice="2" aria-pressed="false" disabled><span class="growth-choice-name">어린 전나무</span></button>
+          <button type="button" data-growth-choice="3" aria-pressed="false" disabled><span class="growth-choice-name">성탄 전나무</span></button>
+          <button type="button" data-growth-choice="4" aria-pressed="false" disabled><span class="growth-choice-name">별빛 전나무</span></button>
+          <button type="button" data-growth-choice="5" aria-pressed="false" disabled><span class="growth-choice-name">세계수</span></button>
         </div>
         <div class="tree-scene" data-growth="1" role="group" aria-label="트리와 장식을 놓을 수 있는 배경">
           <img src="./images/winter-glade.jpg" alt="" class="scene-illustration scene-exterior" draggable="false">
@@ -122,8 +121,12 @@
             <div class="count">해결 <strong id="solved-count">—</strong> / <span id="challenge-count">—</span></div>
           </div>
           <div class="challenge-controls">
-            <button type="button" id="refresh-team">팀 상태 새로고침</button>
+            <button type="button" id="submit-tree" data-open="{{ 'yes' if submissions_open else 'no' }}"
+                    data-url="{{ url_for('tree_contest.submit_entry') }}" aria-describedby="tree-submit-instruction" disabled>제출하기</button>
+            <a class="tree-jump" href="{{ url_for('tree_contest.vote') }}">트리 투표</a>
           </div>
+          <p id="tree-submit-instruction">트리를 완성하고 제출하기 버튼을 눌러주세요</p>
+          <p id="tree-submit-status" role="status">{% if not submissions_open %}트리 제출이 마감됐어요.{% elif tree_submitted %}우리 팀 트리를 제출했어요. 마감 전까지 다시 제출할 수 있어요.{% endif %}</p>
           <p id="team-feedback" role="status">팀 상태를 불러오는 중이에요.</p>
         </section>
 
