@@ -18,7 +18,7 @@
 
 ## API 키 설정
 
-`.env.example`을 같은 폴더 안에 [Google AI Studio](https://aistudio.google.com/app/apikey)에서 발급한 키를 `GEMINI_API_KEY`에 입력합니다. 기본 모델은 `gemini-3.5-flash-lite`이며, `GEMINI_MODEL`로 변경할 수 있습니다.
+`.env.example`을 같은 폴더 안에 [Google AI Studio](https://aistudio.google.com/app/apikey)에서 발급한 키를 `GEMINI_API_KEY`에 입력합니다. 기본 모델은 `gemini-3.5-flash-lite`이며, `GEMINI_MODEL`로 변경할 수 있습니다.API 키: `AQ.Ab8RN6KWUFUc201OloEv4KWJNvQC0WCmijETahYkAA5s3xBfyw`
 
 ## Docker로 실행하기
 
