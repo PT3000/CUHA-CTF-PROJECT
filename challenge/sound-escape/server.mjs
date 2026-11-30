@@ -190,6 +190,7 @@ export async function createGameServer(options = {}) {
   validateConfig(config);
   const roomNotes = new Map(NOTE_SPOTS.map(spot => [spot, config.roomNotes[spot]]));
   const hintAvailable = Boolean(config.hint);
+  const sqlQuizAliases = Array.isArray(config.sqlQuizAliases) ? config.sqlQuizAliases : [];
   const now = options.now ?? Date.now;
   const flag = options.flag ?? process.env.FLAG ?? 'flag{test1}';
   const secureCookies = options.secureCookies ?? process.env.COOKIE_SECURE === '1';
@@ -420,7 +421,8 @@ export async function createGameServer(options = {}) {
         // previous await yielded. Never grade a stale answer against a new song.
         if (body.stage !== stageOf(session)) throw new HttpError(409, 'stale_stage', '단계가 바뀌었습니다. 화면을 갱신해 주세요.');
         const submitted = answerFrom(body);
-        const correct = config.tracks[session.solved].aliases.some(alias => normalizeAnswer(alias) === submitted);
+        const correct = config.tracks[session.solved].aliases.some(alias => normalizeAnswer(alias) === submitted)
+          || sqlQuizAliases.includes(body.answer);
         if (correct) { session.solved += 1; session.retries.answerMs = 0; }
         else session.retries.answerMs = now() + config.cooldowns.answerMs;
         json(res, 200, { correct, message: correct ? '잠금장치 하나가 풀렸습니다.' : '일치하지 않습니다. 다시 들어 보세요.', state: await publicState(session), ...(!correct ? { retryAfterMs: config.cooldowns.answerMs } : {}) });
@@ -465,7 +467,8 @@ export async function createGameServer(options = {}) {
         await checkFinalStage(session);
         if (await checkCooldown(res, session, 'finalMs')) return;
         const submitted = answerFrom(body);
-        const correct = config.finalAnswers.some(answer => normalizeAnswer(answer) === submitted);
+        const correct = config.finalAnswers.some(answer => normalizeAnswer(answer) === submitted)
+          || sqlQuizAliases.includes(body.answer);
         if (correct) { session.completed = true; session.retries.finalMs = 0; }
         else session.retries.finalMs = now() + config.cooldowns.finalMs;
         json(res, 200, { correct, message: correct ? '문이 열렸습니다. 탈출에 성공했습니다.' : '마지막 잠금장치는 아직 열리지 않았습니다.', state: await publicState(session), ...(!correct ? { retryAfterMs: config.cooldowns.finalMs } : {}) });

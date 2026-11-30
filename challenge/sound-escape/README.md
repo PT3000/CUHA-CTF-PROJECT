@@ -19,3 +19,5 @@ docker compose up -d --build
 ```
 
 HTTPS로 접속하는 구성에서는 `COOKIE_SECURE=1`을 설정하고 프록시가 원래 `Host` 헤더를 전달하도록 합니다. 플레이 진행도는 서버 메모리에 저장되며 서버를 재시작하면 초기화됩니다.
+
+운영진용 `game.json`의 `sqlQuizAliases`에 1~5장 공통 대체 답안을 등록할 수 있습니다. 이 목록의 답안은 문자가 그대로 일치할 때 인정합니다.
