@@ -7,7 +7,7 @@
 이 폴더에 `.env`를 만들고 `EXPECTED_FLAG`에 운영진이 정한 플래그를 입력합니다.
 
 ```dotenv
-EXPECTED_FLAG=XMAS{...}
+EXPECTED_FLAG=xmas{...}
 ```
 
 같은 폴더에서 실행합니다.
@@ -16,4 +16,4 @@ EXPECTED_FLAG=XMAS{...}
 docker compose up -d --build --wait
 ```
 
-브라우저에서 [http://127.0.0.1:8009/](http://127.0.0.1:8009/)를 엽니다. 종료할 때는 `docker compose stop`을 실행합니다.
+브라우저에서 [http://127.0.0.1:8013/](http://127.0.0.1:8013/)를 엽니다. 종료할 때는 `docker compose stop`을 실행합니다.

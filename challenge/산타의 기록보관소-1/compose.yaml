@@ -8,7 +8,7 @@ services:
       CHALLENGE_ID: "1"
       EXPECTED_FLAG: "${EXPECTED_FLAG:?Set EXPECTED_FLAG in .env}"
     ports:
-      - "127.0.0.1:8009:8080"
+      - "127.0.0.1:8013:8080"
     healthcheck:
       test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/', timeout=3).close()"]
       interval: 15s
