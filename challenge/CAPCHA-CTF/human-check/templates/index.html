@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="인간만 접근할 수 있는 비밀 기록 보관소. 다섯 번의 시각 검사를 통과하세요.">
+  <title>당신은 인간입니까?</title>
+  <link rel="stylesheet" href="/static/campaign.css">
+  <script src="/static/campaign.js" defer></script>
+</head>
+<body>
+  <main class="archive">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="처음 화면"><span class="archive-mark" aria-hidden="true">H</span><span>당신은 인간입니까?</span></a>
+      <span class="archive-label">RESTRICTED ARCHIVE</span>
+    </header>
+
+    <section class="story" aria-labelledby="site-title">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> HUMAN ACCESS ONLY</p>
+      <h1 id="site-title">기록 보관소에 오신 것을<br>환영합니다<span class="title-dot">.</span></h1>
+      <p>이곳은 인간만 접근할 수 있는 비밀 기록 보관소입니다.<br>다섯 번의 시각 검사를 통과하면 마지막 기록이 열립니다.</p>
+    </section>
+
+    <ol id="progress" class="progress-steps" aria-label="다섯 단계 진행 상황">
+      <li><span class="step-number">01</span><span class="step-name">문자 인증</span><span class="step-status">대기</span></li>
+      <li><span class="step-number">02</span><span class="step-name">사람 확인</span><span class="step-status">잠김</span></li>
+      <li><span class="step-number">03</span><span class="step-name">사물 선택</span><span class="step-status">잠김</span></li>
+      <li><span class="step-number">04</span><span class="step-name">시각 검사</span><span class="step-status">잠김</span></li>
+      <li><span class="step-number">05</span><span class="step-name">최종 조립</span><span class="step-status">잠김</span></li>
+    </ol>
+
+    <section id="challenge" class="challenge" aria-busy="true" aria-labelledby="stage-title">
+      <div class="stage-header"><div><p id="stage-counter" class="eyebrow">ACCESS CHECK / 01</p><h2 id="stage-title">검사를 준비하고 있습니다<span class="title-dot">.</span></h2><p id="stage-description" class="stage-description">잠시만 기다려 주세요.</p></div><span id="stage-tag" class="stage-tag">01 / 05</span></div>
+      <p id="placeholder-note" class="placeholder-note" hidden>임시 문제 · 제공 이미지로 교체 예정</p>
+      <!-- ARCHIVE NOTE / CHECK 04: /?hint=4 -->
+
+      <form id="answer-form" class="answer-form" hidden>
+        <div class="captcha-image-field"><img id="captcha-image" alt="현재 시각 검사 문제 이미지" decoding="async"></div>
+        <div class="answer-controls"><div class="input-field"><label for="answer">정답</label><input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="이미지의 정답을 입력하세요" aria-describedby="answer-hint" disabled><p id="answer-hint">이미지를 보고 정답을 입력하세요.</p></div><button id="answer-submit" class="button button-primary" type="submit" disabled>확인하고 다음 단계 <span aria-hidden="true">→</span></button></div>
+      </form>
+
+      <section id="checkbox-panel" class="checkbox-panel" aria-label="사람 확인" hidden>
+        <label class="human-checkbox"><input id="human-checkbox" type="checkbox" disabled><span>로봇이 아닙니다</span><span class="checkbox-seal" aria-hidden="true">H</span></label>
+        <p class="input-note">확인란을 선택하면 다음 검사로 진행합니다.</p>
+      </section>
+
+      <form id="selection-form" class="selection-form" hidden>
+        <div id="selection-grid" class="selection-grid" aria-label="선택할 그림 아홉 개" hidden></div>
+        <div class="selection-controls"><p id="selection-count" aria-live="polite">0개 선택</p><button id="selection-submit" class="button button-primary" type="submit" disabled>선택 확인 <span aria-hidden="true">→</span></button></div>
+        <p class="input-note">그림을 1초 넘게 살펴본 뒤 제출하세요. 너무 빨리 제출하면 첫 단계로 돌아갑니다.</p>
+      </form>
+
+      <div id="photo-panel" class="photo-panel" hidden><iframe id="puzzle-frame" title="5단계 사진 조각 맞추기" src="about:blank"></iframe></div>
+      <div class="feedback-row"><span id="feedback-symbol" class="feedback-symbol" aria-hidden="true">◌</span><p id="feedback" role="status" aria-live="polite">진행 상황을 불러오고 있습니다…</p></div>
+      <button id="refresh-state" class="button button-quiet" type="button" hidden>다시 불러오기 <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> ACCESS GRANTED</p>
+      <h2 id="completion-title">마지막 기록이 열렸습니다<span class="title-dot">.</span></h2>
+      <p class="completion-copy">다섯 번의 검사를 모두 통과했습니다.<br>아래 플래그를 대회 채점 시스템에 제출하세요.</p>
+      <div class="flag-field"><code id="flag" aria-label="획득한 플래그"></code><button id="copy-flag" class="button button-primary" type="button" disabled>플래그 복사</button></div>
+      <p id="completion-feedback" role="status" aria-live="polite">마지막 기록을 불러오고 있습니다…</p>
+      <button id="retry-flag" class="button button-quiet" type="button" hidden>마지막 기록 다시 불러오기 <span aria-hidden="true">↻</span></button>
+      <button id="restart-complete" class="button button-quiet" type="button">처음부터 다시 시작 <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <footer class="site-footer"><span>HUMAN VERIFICATION / 5 CHECKS</span><p id="demo-note" hidden>체험용 시제품</p><button id="restart" class="button button-quiet" type="button" disabled>처음부터 다시 시작 <span aria-hidden="true">↻</span></button></footer>
+  </main>
+</body>
+</html>

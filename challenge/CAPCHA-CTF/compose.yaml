@@ -1,0 +1,35 @@
+name: capcha-ctf
+
+services:
+  challenge:
+    build:
+      context: .
+      dockerfile: human-check/Dockerfile
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8770}:8765"
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      CTF_FLAG: ${CTF_FLAG:-}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-1800}
+      SUBMIT_INTERVAL: ${SUBMIT_INTERVAL:-0.75}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      BEHAVIOR_CHECKS: ${BEHAVIOR_CHECKS:-true}
+      STAGE3_MIN_SECONDS: ${STAGE3_MIN_SECONDS:-1.0}
+      BEHAVIOR_TELEPORT_MAX_DT_MS: ${BEHAVIOR_TELEPORT_MAX_DT_MS:-8}
+      BEHAVIOR_TELEPORT_MIN_DIAGONAL_FRACTION: ${BEHAVIOR_TELEPORT_MIN_DIAGONAL_FRACTION:-0.35}
+      BEHAVIOR_TELEPORT_MIN_SPEED: ${BEHAVIOR_TELEPORT_MIN_SPEED:-80}
+      BEHAVIOR_UNIFORM_MIN_SEGMENTS: ${BEHAVIOR_UNIFORM_MIN_SEGMENTS:-16}
+      BEHAVIOR_UNIFORM_MIN_DURATION_MS: ${BEHAVIOR_UNIFORM_MIN_DURATION_MS:-250}
+      BEHAVIOR_UNIFORM_MIN_DISTANCE_PX: ${BEHAVIOR_UNIFORM_MIN_DISTANCE_PX:-200}
+      BEHAVIOR_UNIFORM_MAX_CV: ${BEHAVIOR_UNIFORM_MAX_CV:-0.015}
+      BEHAVIOR_UNIFORM_MAX_GAP_MS: ${BEHAVIOR_UNIFORM_MAX_GAP_MS:-100}
+    volumes:
+      - challenge_state:/app/human-check/runtime
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  challenge_state:

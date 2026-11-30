@@ -1,0 +1,204 @@
+{
+  "version": 2,
+  "stage4_placeholder": false,
+  "stages": {
+    "1": [
+      {
+        "id": "b56f24d61b472f1de43f986387730059",
+        "image": "b56f24d61b472f1de43f986387730059.png",
+        "answer": "WAETAH"
+      },
+      {
+        "id": "fd9ff87fcfc88cb0520508e7b1ba0bae",
+        "image": "fd9ff87fcfc88cb0520508e7b1ba0bae.png",
+        "answer": "UHDYRJ"
+      },
+      {
+        "id": "81b5c933174ef1d9cff3da46de4e9e5b",
+        "image": "81b5c933174ef1d9cff3da46de4e9e5b.png",
+        "answer": "TCPURF"
+      },
+      {
+        "id": "ed1235a28786f0f0303bf8658dbeb8f0",
+        "image": "ed1235a28786f0f0303bf8658dbeb8f0.png",
+        "answer": "YRJURP"
+      },
+      {
+        "id": "ce1b2a97948c67006ebdb67f4da44f05",
+        "image": "ce1b2a97948c67006ebdb67f4da44f05.png",
+        "answer": "CTMTJT"
+      },
+      {
+        "id": "93fdaaff4c092fcfdc3a6a54b6ab7b47",
+        "image": "93fdaaff4c092fcfdc3a6a54b6ab7b47.png",
+        "answer": "MEWNFU"
+      }
+    ],
+    "2": [
+      {
+        "id": "29ee55a0e843242c2ba2fc755118872d",
+        "kind": "checkbox"
+      }
+    ],
+    "3": [
+      {
+        "id": "877649667b0819f4aaae8ceba9d3da21",
+        "kind": "selection",
+        "prompt": "신호등이 있는 그림을 모두 선택하세요.",
+        "choices": [
+          {
+            "id": "e513cadd4b75d41c4c56b133c6b056a2",
+            "image": "e513cadd4b75d41c4c56b133c6b056a2.png"
+          },
+          {
+            "id": "be9536eb6d855b85295a9e6771159f2b",
+            "image": "be9536eb6d855b85295a9e6771159f2b.png"
+          },
+          {
+            "id": "b23597a11995d872f85f4972ac6b7482",
+            "image": "b23597a11995d872f85f4972ac6b7482.png"
+          },
+          {
+            "id": "0f36e313dc22debfb1671bfd98139041",
+            "image": "0f36e313dc22debfb1671bfd98139041.png"
+          },
+          {
+            "id": "1e0a87f7156f59cb894b53b30a81f541",
+            "image": "1e0a87f7156f59cb894b53b30a81f541.png"
+          },
+          {
+            "id": "4d894bd4d134c4f20c391f1a9d27b9a8",
+            "image": "4d894bd4d134c4f20c391f1a9d27b9a8.png"
+          },
+          {
+            "id": "f9b81e14bf8bec9c1ed37a5b52c837d0",
+            "image": "f9b81e14bf8bec9c1ed37a5b52c837d0.png"
+          },
+          {
+            "id": "d50c726030d341334a9287dd40c294fd",
+            "image": "d50c726030d341334a9287dd40c294fd.png"
+          },
+          {
+            "id": "f71ce87ec1024f6d0c355e421fbcbf12",
+            "image": "f71ce87ec1024f6d0c355e421fbcbf12.png"
+          }
+        ],
+        "answer_ids": [
+          "be9536eb6d855b85295a9e6771159f2b",
+          "b23597a11995d872f85f4972ac6b7482",
+          "f9b81e14bf8bec9c1ed37a5b52c837d0"
+        ]
+      },
+      {
+        "id": "3e914db5565e017c9f03d481f1b970af",
+        "kind": "selection",
+        "prompt": "신호등이 있는 그림을 모두 선택하세요.",
+        "choices": [
+          {
+            "id": "484ad88f2875a499477b7e5fae328b57",
+            "image": "484ad88f2875a499477b7e5fae328b57.png"
+          },
+          {
+            "id": "1db3095922be36eed3a314becb037947",
+            "image": "1db3095922be36eed3a314becb037947.png"
+          },
+          {
+            "id": "bffd79b84f6d7308a69867e536a00e44",
+            "image": "bffd79b84f6d7308a69867e536a00e44.png"
+          },
+          {
+            "id": "bb35c7330defc2483b3a1a4743d2e8cf",
+            "image": "bb35c7330defc2483b3a1a4743d2e8cf.png"
+          },
+          {
+            "id": "773f805efb621fb465b7ce18f0dce2e3",
+            "image": "773f805efb621fb465b7ce18f0dce2e3.png"
+          },
+          {
+            "id": "a2c4ac4cfc85147ebb0d736197064c63",
+            "image": "a2c4ac4cfc85147ebb0d736197064c63.png"
+          },
+          {
+            "id": "5c3c397ae921849c783194cd021afc88",
+            "image": "5c3c397ae921849c783194cd021afc88.png"
+          },
+          {
+            "id": "f04fae49ec92c8510718cc83ff64fa58",
+            "image": "f04fae49ec92c8510718cc83ff64fa58.png"
+          },
+          {
+            "id": "78c8f50a8f26ae548437bdf1f769014e",
+            "image": "78c8f50a8f26ae548437bdf1f769014e.png"
+          }
+        ],
+        "answer_ids": [
+          "484ad88f2875a499477b7e5fae328b57",
+          "1db3095922be36eed3a314becb037947",
+          "bffd79b84f6d7308a69867e536a00e44",
+          "bb35c7330defc2483b3a1a4743d2e8cf"
+        ]
+      },
+      {
+        "id": "46243600e7e8d37595afcad41ea370a9",
+        "kind": "selection",
+        "prompt": "신호등이 있는 그림을 모두 선택하세요.",
+        "choices": [
+          {
+            "id": "7006f5839d9c31e702cf485579971665",
+            "image": "7006f5839d9c31e702cf485579971665.png"
+          },
+          {
+            "id": "3b3937ca3dd5f69b389831a6b9c40e23",
+            "image": "3b3937ca3dd5f69b389831a6b9c40e23.png"
+          },
+          {
+            "id": "0e8ad4e1be8efb573800a1c323c0bf93",
+            "image": "0e8ad4e1be8efb573800a1c323c0bf93.png"
+          },
+          {
+            "id": "78c7c44f7c644ec63124c9525a9e23b2",
+            "image": "78c7c44f7c644ec63124c9525a9e23b2.png"
+          },
+          {
+            "id": "f55937dfcd9317f3566383d73a80df90",
+            "image": "f55937dfcd9317f3566383d73a80df90.png"
+          },
+          {
+            "id": "f0cec3d8adaf815bd3a7742b55932e53",
+            "image": "f0cec3d8adaf815bd3a7742b55932e53.png"
+          },
+          {
+            "id": "0e2f47ab1815929bd5bce4447fd52775",
+            "image": "0e2f47ab1815929bd5bce4447fd52775.png"
+          },
+          {
+            "id": "b8569417b3c9a93064c8656b5d51a936",
+            "image": "b8569417b3c9a93064c8656b5d51a936.png"
+          },
+          {
+            "id": "ffe07d169681c93a1a3ee2f117f134ad",
+            "image": "ffe07d169681c93a1a3ee2f117f134ad.png"
+          }
+        ],
+        "answer_ids": [
+          "3b3937ca3dd5f69b389831a6b9c40e23",
+          "0e8ad4e1be8efb573800a1c323c0bf93",
+          "f0cec3d8adaf815bd3a7742b55932e53"
+        ]
+      }
+    ],
+    "4": [
+      {
+        "id": "90b7ff20fd7fec03da4580a9582f724b",
+        "image": "097eea77f6944d2d7037bd1b4c1facd6.webp",
+        "answer": "별",
+        "accepted_answers": [
+          "별 모양"
+        ],
+        "prompt": "이 그림에 무엇이 숨겨져 있을까요?",
+        "input_hint": "그림에서 찾은 것을 입력하세요.",
+        "answer_mode": "exact_trim"
+      }
+    ]
+  }
+}

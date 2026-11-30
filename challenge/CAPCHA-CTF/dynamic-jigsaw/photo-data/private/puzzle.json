@@ -1,0 +1,190 @@
+{
+  "mode": "photo",
+  "size": 1023,
+  "tile_size": 341,
+  "frame_count": 1,
+  "frame_ms": 100,
+  "atlas_columns": 1,
+  "reference": {
+    "atlas": "5a38238ee547ba418ed60c4cd7cb9548.png"
+  },
+  "pieces": [
+    {
+      "id": "bd14bb19e864b505614f0d8cb211f565",
+      "variants": [
+        {
+          "atlas": "cb22797792ca8a906bd811d0bea8160e.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "f55183e2390b3255be6cd47e89bec63f.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "c2778061c58b93e3f494b2ac4fb804c9.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "c6b38896762921f01a8e0d7ab5616037",
+      "variants": [
+        {
+          "atlas": "1df0ae632c8a51b6b073eebb55597a92.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "c3880ba46ef97fba048f38b48946af40.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "4320e193942ddbd575e4f08469fe6d71.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "9af3feede66d96c72fc31fee2c2fb0c4",
+      "variants": [
+        {
+          "atlas": "94e531a8581b3592ec82fe33e50a01e7.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "b0395bc6da91159f3e8c6e16ca5253d6.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "16d87ca57fc5fd9e8e5d2fc915b7a0b2.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "1718dd9e4c82f8cb861e419a254b343b",
+      "variants": [
+        {
+          "atlas": "6a7fdd11026186118182c3cde825f6ff.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "268f09d0deafcaf3fe3d2a2fd5f58546.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "56fbe7fc3bd1f4cb82146e1a74305ea3.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "b8fb3730ec2b660ebcc59fbe8adbd787",
+      "variants": [
+        {
+          "atlas": "cda3475d69978d3ffc7a32f6b07f84ae.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "37493626855640691e0363dd0cb77edf.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "d0a88aad75b969db6de082fbc68e80bf.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "8e87ea039e65ff42fad4fb06b04e9529",
+      "variants": [
+        {
+          "atlas": "997917df4b05f037be729dc3692eea77.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "acd352e1bed449503f5dd7b4914c5307.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "4f174f08307adb96d9b4ec758fb039a9.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "b1d2015044a3c7bd92fb96d8724dd36c",
+      "variants": [
+        {
+          "atlas": "915390be218e868e3dcb21d108807ba0.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "842b43bfc0ef0aa8157cbd6435456d5d.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "e1cf0e0c3d3d352c858dbb518c5c44f7.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "63964f576e9ccf96aaa4ad333caf092a",
+      "variants": [
+        {
+          "atlas": "6819d036ef74dc155db820eaad6db9c9.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "a2810db44324f3b21dd180070ea2c6bd.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "a0f888c4e50ef2ca87c6bfc9c76b1ec5.png",
+          "target_flip": 3
+        }
+      ]
+    },
+    {
+      "id": "6c71bd1b7abadf0f92b9a5ce98f86d01",
+      "variants": [
+        {
+          "atlas": "918da293da065cecc476788a3cb37995.png",
+          "target_flip": 1
+        },
+        {
+          "atlas": "9c92b2dea3c0eb34a27b4821247df93b.png",
+          "target_flip": 2
+        },
+        {
+          "atlas": "71cfafee2ace9d238b31880fdd43113e.png",
+          "target_flip": 3
+        }
+      ]
+    }
+  ],
+  "answer": [
+    "bd14bb19e864b505614f0d8cb211f565",
+    "c6b38896762921f01a8e0d7ab5616037",
+    "9af3feede66d96c72fc31fee2c2fb0c4",
+    "1718dd9e4c82f8cb861e419a254b343b",
+    "b8fb3730ec2b660ebcc59fbe8adbd787",
+    "8e87ea039e65ff42fad4fb06b04e9529",
+    "b1d2015044a3c7bd92fb96d8724dd36c",
+    "63964f576e9ccf96aaa4ad333caf092a",
+    "6c71bd1b7abadf0f92b9a5ce98f86d01"
+  ],
+  "number_answer": "52",
+  "generation": {
+    "kind": "static-photo",
+    "variant_count": 3,
+    "all_initial_pieces_flipped": true,
+    "saved_variants_verified": 27
+  },
+  "fixed_slots": [
+    2,
+    4,
+    8,
+    9
+  ]
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="뒤집힌 사진 9조각을 맞추고 그림 속 숫자를 찾는 퍼즐 체험 시제품">
+  <title>당신은 인간입니까? · Photo Jigsaw</title>
+  <link rel="stylesheet" href="/static/puzzle.css">
+  <script src="/static/puzzle.js" defer></script>
+</head>
+<body>
+  <main class="archive">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="처음으로"><span class="archive-mark" aria-hidden="true">H</span><span>당신은 인간입니까?</span></a>
+      <span class="prototype-label">체험 시제품 <span aria-hidden="true">↗</span></span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> VISUAL ACCESS <span class="eyebrow-divider">/</span> 01</p>
+      <h1 id="page-title">사진을 맞추고<br class="mobile-break"> 숫자를 찾아보세요<span class="title-dot">.</span></h1>
+      <p class="intro-copy" id="intro-copy">4칸은 미리 채워져 있습니다. 남은 5조각을 맞추고 그림 속 숫자를 입력하세요.</p>
+    </section>
+
+    <section class="puzzle" aria-label="사진 조각 맞추기 퍼즐" aria-busy="true" id="puzzle">
+      <section class="reference-panel" aria-labelledby="reference-title">
+        <div class="panel-heading"><h2 id="reference-title"><span class="section-number">01</span> 조립 안내</h2><span class="panel-note" id="reference-note">HOW TO PLAY</span></div>
+        <div class="reference-field" id="reference-preview" hidden><canvas id="reference" width="450" height="450" aria-label="완성본 참고 그림">완성본 참고 그림</canvas></div>
+        <p class="field-caption" id="reference-caption" hidden>도형의 모양과 움직임을 비교해 보세요.</p>
+        <ol class="photo-instructions" id="photo-instructions">
+          <li id="fixed-instructions">2·4·8·9번 칸은 맞춰져 있으며 움직이지 않습니다.</li>
+          <li id="move-instructions">남은 5조각을 골라 빈칸에 놓으세요.</li>
+          <li>방향이 다르면 반전 칸에서 뒤집으세요.</li>
+          <li>사진을 완성하고 그림 속 숫자를 입력하세요.</li>
+        </ol>
+        <section class="rotation-panel" aria-labelledby="rotation-title">
+          <h3 id="rotation-title">방향 바꾸기</h3>
+          <div class="station-workspace">
+            <div id="rotation-station" class="station-slot" aria-label="조각 한 개를 놓는 회전 칸"></div>
+            <div class="orientation-buttons">
+              <button id="rotate-piece" class="button button-rotate" type="button" disabled hidden>90도 회전 <span aria-hidden="true">↻</span></button>
+              <button id="flip-horizontal" class="button button-rotate" type="button" disabled>좌우 반전 <span aria-hidden="true">↔</span></button>
+              <button id="flip-vertical" class="button button-rotate" type="button" disabled>상하 반전 <span aria-hidden="true">↕</span></button>
+            </div>
+          </div>
+          <p class="field-caption" id="orientation-caption">조각을 반전 칸에 놓고 좌우·상하로 뒤집으세요. 같은 버튼을 다시 누르면 되돌아갑니다.</p>
+        </section>
+      </section>
+
+      <section class="board-panel" aria-labelledby="board-title">
+        <div class="panel-heading"><h2 id="board-title"><span class="section-number">02</span> 퍼즐 맞추기</h2><span class="placement-count" id="placement-count" aria-label="배치한 조각 수">0 <span>/ 9</span></span></div>
+        <div class="board-grid" id="board" aria-label="조각을 놓을 3행 3열 퍼즐"></div>
+        <div class="number-entry" id="number-entry">
+          <label for="number-answer">그림 속 숫자</label>
+          <input id="number-answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="8" autocomplete="off" placeholder="숫자를 입력하세요" aria-describedby="number-hint" disabled>
+          <p id="number-hint">9조각의 위치와 방향을 모두 맞춘 뒤, 사진에서 보이는 숫자를 입력하세요.</p>
+        </div>
+        <div class="board-controls"><button id="reset" type="button" class="button button-quiet" disabled>처음부터</button><button id="submit" type="button" class="button button-primary" disabled>정답 확인 <span aria-hidden="true">→</span></button></div>
+      </section>
+
+      <section class="tray-panel" aria-labelledby="tray-title">
+        <div class="panel-heading"><h2 id="tray-title"><span class="section-number">03</span> 조각 보관함</h2></div>
+        <div class="tray-grid" id="tray" aria-label="사진 퍼즐 조각 9개"></div>
+        <p class="field-caption">조각을 끌어서 놓거나,<br>조각과 빈칸을 차례로 눌러 주세요.</p>
+        <button id="return-piece" class="button button-quiet return-button" type="button" disabled>선택한 조각을 보관함으로</button>
+      </section>
+    </section>
+
+    <div class="feedback-row"><span class="feedback-symbol" id="feedback-symbol" aria-hidden="true">◌</span><p id="feedback" role="status" aria-live="polite">퍼즐 조각을 불러오고 있습니다…</p></div>
+    <footer class="site-footer"><span id="footer-label">PHOTO JIGSAW</span><p id="footer-copy">사진은 움직이지 않습니다. 조각의 위치와 반전 방향을 함께 맞춰 주세요.</p><a id="upstream-link" href="https://github.com/MetaAgentX/NextGen-CAPTCHAs" target="_blank" rel="noreferrer" hidden>NextGen-CAPTCHAs 기반 <span aria-hidden="true">↗</span></a></footer>
+  </main>
+</body>
+</html>
