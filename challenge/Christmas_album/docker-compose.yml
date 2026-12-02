@@ -8,5 +8,5 @@ services:
     environment:
       # ★ 플래그 값은 여기서 쉽게 바꿀 수 있습니다.
       #   컨테이너 시작 시 entrypoint.sh 가 이 값을 /flag.txt 에 기록합니다.
-      FLAG: "FLAG{test1}"
+      FLAG: "xmas{d0ubl3_3xt3ns10n_1s_n4ughty_ada8df52}"
     restart: unless-stopped

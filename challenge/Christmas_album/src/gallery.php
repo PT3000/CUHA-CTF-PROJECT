@@ -1,12 +1,17 @@
 <?php
 // =============================================================
-//  X-mas Album - 갤러리
-//  업로드된 사진을 썸네일로 보여주고, 실제 저장 경로를 노출한다.
-//  (경로를 통해 업로드 파일에 직접 접근 가능 -> 웹쉘 트리거에 사용)
+//  X-mas Album - 갤러리 (로그인 필요)
+//  현재 로그인한 사용자 '본인 폴더'의 파일만 보여준다.
+//  (남의 앨범은 목록에 뜨지 않는다 — 본인 토큰 폴더만 스캔)
+//  실제 저장 경로를 노출해 업로드 파일에 직접 접근 가능 -> 웹쉘 트리거.
 // =============================================================
 
-$UPLOAD_DIR = __DIR__ . '/uploads';
-$WEB_DIR    = 'uploads';
+require __DIR__ . '/auth.php';
+$user = require_login();
+
+// 본인 토큰 폴더만 스캔한다. 다른 사용자 폴더는 접근하지 않는다.
+$UPLOAD_DIR = user_album_dir($user['album_token']);
+$WEB_DIR    = user_album_web($user['album_token']);
 
 // 갤러리에 썸네일로 표시할 이미지 확장자
 $IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif'];
@@ -14,7 +19,7 @@ $IMAGE_EXT = ['jpg', 'jpeg', 'png', 'gif'];
 $files = [];
 if (is_dir($UPLOAD_DIR)) {
     foreach (scandir($UPLOAD_DIR) as $f) {
-        if ($f === '.' || $f === '..' || $f === '.gitkeep') {
+        if ($f === '.' || $f === '..') {
             continue;
         }
         if (is_file($UPLOAD_DIR . '/' . $f)) {
@@ -36,11 +41,17 @@ $files = array_reverse($files);
 <body>
     <div class="snow" aria-hidden="true"></div>
 
+    <?= nav_html($user) ?>
+
     <div class="container">
         <header class="hero">
-            <h1>갤러리</h1>
-            <p class="subtitle">우리가 함께 만든 크리스마스 앨범</p>
+            <h1>내 갤러리</h1>
+            <p class="subtitle"><?= h($user['username']) ?> 님의 크리스마스 앨범</p>
         </header>
+
+        <div class="card">
+            <p class="path">내 앨범 폴더: <code><?= h($WEB_DIR) ?>/</code></p>
+        </div>
 
         <?php if (empty($files)): ?>
             <div class="card">
@@ -64,7 +75,7 @@ $files = array_reverse($files);
                         </a>
                         <!-- 업로드된 파일의 실제 경로를 그대로 노출한다 -->
                         <figcaption>
-                            <a href="<?= $webPath ?>"><code><?= $WEB_DIR . '/' . $safeName ?></code></a>
+                            <a href="<?= $webPath ?>"><code><?= htmlspecialchars($WEB_DIR . '/' . $f) ?></code></a>
                         </figcaption>
                     </figure>
                 <?php endforeach; ?>

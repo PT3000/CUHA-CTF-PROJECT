@@ -1,6 +1,13 @@
 <?php
-// X-mas Album - 메인 페이지
-// 업로드 폼을 보여준다. (jpg/png 만 올릴 수 있다고 안내)
+// =============================================================
+//  X-mas Album - 메인 페이지 (로그인 필요)
+//  업로드 폼 + 본인 앨범 경로 안내.
+// =============================================================
+
+require __DIR__ . '/auth.php';
+$user = require_login();
+
+$albumWeb = user_album_web($user['album_token']);
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -14,10 +21,12 @@
     <!-- 눈 내리는 효과 -->
     <div class="snow" aria-hidden="true"></div>
 
+    <?= nav_html($user) ?>
+
     <div class="container">
         <header class="hero">
             <h1>🎄 X-mas Album</h1>
-            <p class="subtitle">올해의 크리스마스 추억을 업로드하고 앨범으로 간직하세요 🎁</p>
+            <p class="subtitle">올해의 크리스마스 추억을 업로드하고 나만의 앨범으로 간직하세요 🎁</p>
         </header>
 
         <section class="card">
@@ -31,6 +40,8 @@
                 </label>
                 <button type="submit" class="btn">앨범에 올리기</button>
             </form>
+
+            <p class="path">내 앨범 폴더: <code><?= h($albumWeb) ?>/</code></p>
         </section>
 
         <div class="actions">
