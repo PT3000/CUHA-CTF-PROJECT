@@ -3,8 +3,9 @@
 크리스마스 오두막의 제과점에서 케이크를 완성하는 초급 JavaScript CTF 문제입니다. 재료를 고르고 반죽을 1,000바퀴 저은 뒤, 시트를 구워 크림과 토핑으로 장식합니다. 완성된 케이크를 제출하면 플래그가 표시됩니다.
 
 - **분류** Misc / JavaScript
-- **포트** `8004/tcp`
-- **접속 주소** `http://127.0.0.1:8004/`
+- **점수** 150점
+- **포트** `8019/tcp`
+- **접속 주소** `http://127.0.0.1:8019/`
 
 ## 실행
 
@@ -17,7 +18,7 @@ docker compose up --build
 로컬에서는 Python 3.13으로 실행할 수 있습니다. Python 표준 라이브러리만 사용합니다.
 
 ```sh
-python app.py
+PORT=8019 python app.py
 ```
 
 대회 배포 시 `CAKE_FLAG` 환경 변수에 실제 플래그를 설정합니다. 설정이 없으면 로컬 테스트용 플래그를 사용합니다.
@@ -35,4 +36,4 @@ python app.py
 | `app.py` | 웹 서버와 제출 검증 |
 | `static/` | 게임 화면, JavaScript, 이미지 |
 | `Dockerfile` | Python 컨테이너 이미지 빌드 |
-| `docker-compose.yml` | 컨테이너 실행과 포트 8004 매핑 |
+| `docker-compose.yml` | 컨테이너 실행과 포트 8019 매핑 |

@@ -5,7 +5,7 @@ services:
     build: .
     init: true
     ports:
-      - "${PITCH_BIND_HOST:-127.0.0.1}:${PITCH_PORT:-8022}:8080"
+      - "${PITCH_BIND_HOST:-127.0.0.1}:${PITCH_PORT:-8018}:8080"
     environment:
       CTF_FLAG: "${CTF_FLAG:-}"
       SESSION_SECRET: "${SESSION_SECRET:-}"

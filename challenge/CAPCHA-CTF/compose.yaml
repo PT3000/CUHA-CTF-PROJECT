@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: human-check/Dockerfile
     ports:
-      - "127.0.0.1:${HOST_PORT:-8770}:8765"
+      - "${CAPCHA_BIND_HOST:-127.0.0.1}:${HOST_PORT:-8020}:8765"
     environment:
       DEMO_MODE: ${DEMO_MODE:-true}
       CTF_FLAG: ${CTF_FLAG:-}
