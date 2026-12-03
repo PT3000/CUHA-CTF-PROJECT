@@ -3,36 +3,26 @@
 
 {% block stylesheets %}
   {{ super() }}
-  <link rel="stylesheet" href="./demo.css?v=40cd4c985d14">
+  <link rel="stylesheet" href="./demo.css?v=4a205f03e1a4">
 {% endblock %}
 
 {% block scripts %}
   {{ super() }}
   <link rel="modulepreload" href="./scene-export.js?v=b02204d4f48e">
-  <script type="module" src="./demo.js?v=3cfbc0ac9fd1"></script>
+  <link rel="modulepreload" href="./draw-panel.js?v=b9a72f3781a6">
+  <script type="module" src="./demo.js?v=49435eda9258"></script>
 {% endblock %}
 
 {% block content %}
 <div class="christmas-tree" lang="ko">
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="wallet">
-        <div class="wallet-balance">
-          <span class="wallet-label">장식 포인트</span>
-          <div><strong id="point-balance" aria-live="polite">—</strong> <span class="wallet-unit">pt</span></div>
-        </div>
-        <a class="shop-jump" href="#shop">장식 상점</a>
-      </div>
-    </div>
-  </header>
-
   <div class="tree-page-content">
-    <div class="intro">
+    <header class="intro tree-intro">
       <div>
         <h1>크리스마스 트리 꾸미기</h1>
         <p>원하는 트리를 고르고, 장식으로 겨울 풍경을 꾸며 보세요.</p>
       </div>
-    </div>
+      <a class="shop-jump" href="#shop">장식 상점</a>
+    </header>
 
     <div class="workbench">
       <section class="panel tree-panel" aria-labelledby="tree-title">
@@ -46,6 +36,7 @@
             <div class="scene-picker-options">
               <button type="button" data-scene-choice="outdoor" aria-pressed="true">집 밖</button>
               <button type="button" data-scene-choice="indoor" aria-pressed="false" disabled>집 안</button>
+              <button type="button" data-scene-choice="santa-miku" aria-pressed="false" hidden>산타걸 미쿠</button>
             </div>
           </div>
           <div class="tree-heading-stats">
@@ -62,6 +53,7 @@
         <div class="tree-scene" data-growth="1" role="group" aria-label="트리와 장식을 놓을 수 있는 배경">
           <img src="./images/winter-glade.jpg" alt="" class="scene-illustration scene-exterior" draggable="false">
           <img loading="lazy" decoding="async" src="./images/winter-cottage.jpg" alt="집 안 배경" class="scene-illustration scene-interior" draggable="false">
+          <img loading="lazy" decoding="async" src="./images/draw/santa-miku.webp" alt="" class="scene-illustration scene-miku" draggable="false">
           <img loading="lazy" decoding="async" src="./images/cottage-window.png" alt="" class="scene-illustration scene-fixture scene-window" draggable="false">
           <img loading="lazy" decoding="async" src="./images/cottage-fireplace.png" alt="" class="scene-illustration scene-fixture scene-fireplace" draggable="false">
           <div class="night-moon" aria-hidden="true"></div>
@@ -186,134 +178,60 @@
             </button>
           </div>
         </section>
+        <section id="effects-panel" class="panel effects-panel" aria-labelledby="effects-title" hidden>
+          <h2 id="effects-title">배경 효과</h2>
+          <div id="owned-effects"></div>
+        </section>
+        <p id="effects-feedback" role="status"></p>
       </div>
     </div>
 
-    <section class="panel market-panel" id="shop" aria-labelledby="shop-title">
-      <div class="market-heading">
-        <h2 id="shop-title">장식 상점</h2>
-        <a class="tree-jump" href="#tree-title">트리 보기</a>
+    <section class="draw-panel" id="shop" aria-labelledby="draw-title">
+      <div class="draw-showcase">
+        <div id="draw-stage" class="draw-stage" data-phase="idle" aria-hidden="true">
+          <img class="draw-garland" src="./window-pine-garland.webp" alt="">
+          <div class="draw-halo"></div>
+          <div class="parcel-shadow"></div>
+          <div class="draw-parcel">
+            <img class="parcel-body" src="./images/season-present.png" alt="">
+            <img class="parcel-lid" src="./images/season-present.png" alt="">
+          </div>
+          <div class="draw-burst">
+            {% for i in range(12) %}<i style="--i:{{ i }}"></i>{% endfor %}
+          </div>
+          <span id="draw-preview"></span>
+          <strong id="draw-result-name"></strong>
+        </div>
+        <div class="draw-controls">
+          <h2 id="draw-title">크리스마스 장식 뽑기</h2>
+          <p class="draw-description">상자를 열면 우리 팀이 아직 갖지 않은 장식이나 배경이 하나 나와요.</p>
+          <dl class="draw-wallet">
+            <div><dt>장식 포인트</dt><dd><strong id="point-balance" aria-live="polite">—</strong> pt</dd></div>
+            <div><dt>모은 품목</dt><dd id="draw-collected">—</dd></div>
+          </dl>
+          <button type="button" id="draw-once" disabled><span id="draw-button-label">1회 뽑기 · 150pt</span></button>
+          <p id="draw-feedback" role="status"></p>
+          <a class="draw-to-tree" href="#tree-title">트리 꾸미기로 돌아가기 <span aria-hidden="true">↑</span></a>
+        </div>
       </div>
-      <p id="shop-feedback" role="status"></p>
-      <div id="shop-items">
-        <section class="shop-group" aria-labelledby="shop-decorations-title">
-          <h3 id="shop-decorations-title">배치 장식</h3>
-          <div class="shop-grid">
-            <div class="shop-card" data-shop-id="ribbon" data-name="왕리본" data-price="1000" data-ornament-id="7" data-limit="1">
-              <span class="ornament-icon ornament-sprite ornament-ribbon" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-ribbon.png" alt="" draggable="false"></span><span class="shop-name">왕리본 <small>1,000 pt · 최대 1개 <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="light-cord" data-name="전구 줄" data-price="250" data-ornament-id="8" data-limit="7">
-              <span class="ornament-icon ornament-sprite ornament-cord" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-cord.png" alt="" draggable="false"></span><span class="shop-name">전구 줄 <small>250 pt · 최대 7개 <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="led" data-name="LED 전구 줄" data-price="750" data-ornament-id="9" data-limit="6">
-              <span class="ornament-icon ornament-led" aria-hidden="true"></span><span class="shop-name">LED 전구 줄 <small>750 pt · 최대 6가닥 <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="gold-star" data-name="황금 별" data-price="1000" data-ornament-id="1" data-limit="1">
-              <span class="ornament-icon ornament-sprite ornament-star" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-star.png" alt="" draggable="false"></span><span class="shop-name">황금 별 <small>1,000 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="santa" data-name="산타 썰매" data-price="750" data-ornament-id="6">
-              <span class="ornament-icon ornament-sprite ornament-santa" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-santa.png" alt="" draggable="false"></span><span class="shop-name">산타 썰매 <small>750 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="red-bauble" data-name="빨간 방울" data-price="300" data-ornament-id="2">
-              <span class="ornament-icon ornament-sprite ornament-bauble" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-bauble.png" alt="" draggable="false"></span><span class="shop-name">빨간 방울 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="silver-bell" data-name="은빛 종" data-price="300" data-ornament-id="3">
-              <span class="ornament-icon ornament-sprite ornament-bell" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-bell.png" alt="" draggable="false"></span><span class="shop-name">은빛 종 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="candy-cane" data-name="지팡이 사탕" data-price="300" data-ornament-id="5">
-              <span class="ornament-icon ornament-sprite ornament-candy" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-candy.png" alt="" draggable="false"></span><span class="shop-name">지팡이 사탕 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="snowflake" data-name="눈꽃" data-price="300" data-ornament-id="4">
-              <span class="ornament-icon ornament-sprite ornament-snowflake" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-snowflake.png" alt="" draggable="false"></span><span class="shop-name">눈꽃 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="gingerbread" data-name="진저브레드 맨" data-price="350" data-ornament-id="13">
-              <span class="ornament-icon ornament-sprite ornament-gingerbread" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-gingerbread.png" alt="" draggable="false"></span><span class="shop-name">진저브레드 맨 <small>350 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="pinecone" data-name="솔방울" data-price="300" data-ornament-id="14">
-              <span class="ornament-icon ornament-sprite ornament-pinecone" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-pinecone.png" alt="" draggable="false"></span><span class="shop-name">솔방울 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="holly" data-name="호랑가시나무 열매" data-price="300" data-ornament-id="15">
-              <span class="ornament-icon ornament-sprite ornament-holly" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-holly.png" alt="" draggable="false"></span><span class="shop-name">호랑가시나무 열매 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="gold-bauble" data-name="금색 방울" data-price="400" data-ornament-id="16">
-              <span class="ornament-icon ornament-sprite ornament-gold-bauble" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-gold-bauble.png" alt="" draggable="false"></span><span class="shop-name">금색 방울 <small>400 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="silver-bauble" data-name="은색 방울" data-price="400" data-ornament-id="17">
-              <span class="ornament-icon ornament-sprite ornament-silver-bauble" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-silver-bauble.png" alt="" draggable="false"></span><span class="shop-name">은색 방울 <small>400 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-          </div>
-        </section>
-        <section class="shop-group" aria-labelledby="shop-floor-title">
-          <h3 id="shop-floor-title">바닥 장식</h3>
-          <div class="shop-grid">
-            <div class="shop-card" data-shop-id="present" data-name="선물 상자 장식" data-price="300" data-ornament-id="10">
-              <span class="ornament-icon ornament-sprite ornament-present" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-present.png" alt="" draggable="false"></span><span class="shop-name">선물 상자 장식 <small>300 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="snowman" data-name="눈사람" data-price="500" data-ornament-id="11">
-              <span class="ornament-icon ornament-sprite ornament-snowman" aria-hidden="true"><img loading="lazy" decoding="async" src="./images/season-snowman.png" alt="" draggable="false"></span><span class="shop-name">눈사람 <small>500 pt <span class="shop-owned-count"></span></small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-          </div>
-        </section>
-        <section class="shop-group" aria-labelledby="shop-effects-title">
-          <h3 id="shop-effects-title">배경</h3>
-          <div class="shop-grid">
-            <div class="shop-card" data-shop-id="indoor" data-name="집 안 배경" data-price="500" data-effect="indoor">
-              <span class="ornament-icon effect-icon effect-interior" aria-hidden="true">⌂</span><span class="shop-name">집 안 배경 <small>500 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="snowfall" data-name="눈 내리는 배경" data-price="500" data-effect="snowfall">
-              <span class="ornament-icon effect-icon" aria-hidden="true">❄︎</span><span class="shop-name">눈 내리는 배경 <small>500 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="snowcover" data-name="눈 쌓인 배경" data-price="500" data-effect="snowcover">
-              <span class="ornament-icon effect-icon effect-snowbank" aria-hidden="true"></span><span class="shop-name">눈 쌓인 배경 <small>500 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="night" data-name="밤 배경" data-price="500" data-effect="night">
-              <span class="ornament-icon effect-icon effect-night" aria-hidden="true">☾</span><span class="shop-name">밤 배경 <small>500 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="stars" data-name="배경에 별 추가" data-price="300" data-effect="stars">
-              <span class="ornament-icon effect-icon effect-stars" aria-hidden="true">✧</span><span class="shop-name">배경에 별 추가 <small>300 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="moon" data-name="달 띄우기" data-price="500" data-effect="moon">
-              <span class="ornament-icon effect-icon effect-moon" aria-hidden="true">◕</span><span class="shop-name">달 띄우기 <small>500 pt · 집 밖</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-          </div>
-        </section>
-        <section class="shop-group" aria-labelledby="shop-fixtures-title">
-          <h3 id="shop-fixtures-title">집 안 배경 장식</h3>
-          <div class="shop-grid">
-            <div class="shop-card" data-shop-id="window" data-name="창문" data-price="500" data-effect="window">
-              <span class="ornament-icon effect-icon effect-fixture" aria-hidden="true">⊞</span><span class="shop-name">창문 <small>500 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-            <div class="shop-card" data-shop-id="fireplace" data-name="벽난로" data-price="1000" data-effect="fireplace">
-              <span class="ornament-icon effect-icon effect-fixture" aria-hidden="true">♨︎</span><span class="shop-name">벽난로 <small>1,000 pt</small></span>
-              <button type="button" class="shop-action">구매</button>
-            </div>
-          </div>
-        </section>
-      </div>
+      <details id="draw-odds">
+        <summary>품목별 뽑기 확률</summary>
+        <p>팀이 보유한 품목은 제외하고, 남은 품목의 기본 확률에 비례해 뽑아요.</p>
+        <div class="draw-odds-scroll" tabindex="0" role="region" aria-label="품목별 뽑기 확률표">
+          <table>
+            <thead><tr><th scope="col">품목</th><th scope="col">기본 확률</th><th scope="col">이번 뽑기</th></tr></thead>
+            <tbody id="draw-odds-rows"></tbody>
+          </table>
+        </div>
+      </details>
     </section>
+    <template id="draw-doll-template">
+      <button type="button" class="tray-item">
+        <span class="ornament-icon ornament-sprite ornament-doll" aria-hidden="true"><img loading="lazy" decoding="async" alt="" draggable="false"></span>
+        <span class="ornament-name"><span class="doll-name"></span> <small class="ornament-quantity" aria-hidden="true"></small></span>
+        <span class="ornament-state" aria-hidden="true"></span>
+      </button>
+    </template>
   </div>
 </div>
 {% endblock %}

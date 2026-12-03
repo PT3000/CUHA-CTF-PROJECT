@@ -28,6 +28,7 @@ from CTFd.models import Challenges, Solves, Teams, db
 from CTFd.utils.config import is_teams_mode
 from CTFd.utils.user import get_current_user, is_verified
 
+from .draw import DRAW_COST, DRAW_ITEMS, DrawError, apply_draw
 from .site import register_site
 
 
@@ -39,7 +40,7 @@ TREE_STYLE_COUNT = 5
 MAX_PLACEMENTS = 256
 MAX_ACTION_BYTES = 96 * 1024
 ASSET_REFERENCE = re.compile(
-    r"\./([a-z][a-z0-9-]*\.(?:css|js)|images/[a-z][a-z0-9-]*\.(?:png|jpg))"
+    r"\./([a-z][a-z0-9-]*\.(?:css|js|webp)|images/[a-z][a-z0-9-]*\.(?:png|jpg))"
     r"(?:\?v=[0-9a-f]{12})?"
 )
 blueprint = Blueprint("christmas_tree", __name__, url_prefix="/christmas-tree")
@@ -53,43 +54,23 @@ class TreeState(db.Model):
     snapshot = db.Column(db.JSON, nullable=False)
 
 
-@dataclass(frozen=True)
-class ShopItem:
-    price: int
-    ornament_id: str | None
-    effect: str | None
-    limit: int | None
-
-
 class TreeCatalogue(HTMLParser):
     def __init__(self, markup):
         super().__init__()
-        self.items = {}
-        self.assets = set()
+        self.ornaments = {item["ornamentId"] for item in DRAW_ITEMS if "ornamentId" in item}
+        self.effects = {item["effect"] for item in DRAW_ITEMS if "effect" in item}
+        self.assets = {item["asset"] for item in DRAW_ITEMS if item["asset"]}
         self.feed(markup)
         self.close()
-        self.ornaments = {item.ornament_id for item in self.items.values() if item.ornament_id}
-        self.effects = {item.effect for item in self.items.values() if item.effect}
         if not set(GIFT_ORNAMENT_IDS + ("10",)).union(CORD_IDS) <= self.ornaments:
             raise ValueError("The Christmas tree catalogue is missing ornaments used by the game.")
 
     def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
         for key, value in attrs:
             if value and (key in ("src", "href") or key.startswith("data-growth-")):
                 match = ASSET_REFERENCE.fullmatch(value)
                 if match:
                     self.assets.add(match[1])
-
-        if "data-shop-id" in attributes:
-            item_id = attributes["data-shop-id"]
-            price = int(attributes["data-price"])
-            ornament_id = attributes.get("data-ornament-id")
-            effect = attributes.get("data-effect")
-            limit = int(attributes["data-limit"]) if "data-limit" in attributes else None
-            if item_id in self.items or price <= 0 or bool(ornament_id) == bool(effect):
-                raise ValueError(f"Invalid Christmas tree catalogue entry: {item_id}")
-            self.items[item_id] = ShopItem(price, ornament_id, effect, limit)
 
 
 @dataclass(frozen=True)
@@ -182,37 +163,19 @@ def _solve_updates(snapshot, confirmed, points_per_solve):
     return updates
 
 
-def _purchase(snapshot, payload, catalogue):
-    item_id = payload.get("item")
-    item = catalogue.items.get(item_id) if isinstance(item_id, str) else None
-    if not item:
-        raise TreeError("상점에 없는 상품이에요.")
-
-    inventory = snapshot["inventory"]
-    count = inventory.get(item.ornament_id, 0)
-    if item.limit is not None and count >= item.limit:
-        raise TreeError("이 장식은 최대 보유 수량에 도달했어요.", 409)
-    if item.effect and item.effect in snapshot["purchasedEffects"]:
-        raise TreeError("이미 구매한 배경이에요.", 409)
-    if item.price > snapshot["points"]:
-        raise TreeError("구매 포인트가 부족해요.", 409)
-
-    snapshot["points"] -= item.price
-    if item.ornament_id:
-        inventory[item.ornament_id] = count + 1
-    else:
-        snapshot["purchasedEffects"].append(item.effect)
-
-
 def _toggle_effect(snapshot, payload, catalogue):
     effect = payload.get("effect")
     active = payload.get("active")
     if not isinstance(effect, str) or effect not in catalogue.effects or type(active) is not bool:
         raise TreeError("배경 선택이 올바르지 않아요.")
     if effect not in snapshot["purchasedEffects"]:
-        raise TreeError("먼저 배경을 구매해 주세요.", 409)
+        raise TreeError("먼저 배경을 획득해 주세요.", 409)
     active_effects = set(snapshot["activeEffects"])
     if active:
+        if effect == "indoor":
+            active_effects.discard("santa-miku")
+        elif effect == "santa-miku":
+            active_effects.discard("indoor")
         active_effects.add(effect)
     else:
         active_effects.discard(effect)
@@ -289,18 +252,12 @@ def _save_layout(snapshot, payload, catalogue):
         snapshot["layoutVersion"] += 1
 
 
-def _apply_action(snapshot, payload, catalogue):
-    action = payload.get("action")
-    if action == "purchase":
-        _purchase(snapshot, payload, catalogue)
-    elif action == "toggle-effect":
-        _toggle_effect(snapshot, payload, catalogue)
-    elif action == "open-gift":
-        return _open_gift(snapshot)
-    elif action == "save-layout":
-        _save_layout(snapshot, payload, catalogue)
-    else:
-        raise TreeError("알 수 없는 트리 작업이에요.")
+TREE_ACTIONS = {
+    "draw": lambda snapshot, payload, catalogue: apply_draw(snapshot, payload),
+    "toggle-effect": _toggle_effect,
+    "open-gift": lambda snapshot, payload, catalogue: _open_gift(snapshot),
+    "save-layout": _save_layout,
+}
 
 
 def _json(payload, status=200):
@@ -309,9 +266,11 @@ def _json(payload, status=200):
     return response, status
 
 
-def _serialize(snapshot, confirmed, total, team_name):
-    state = {key: value for key, value in snapshot.items() if key != "rewardedChallengeIds"}
+def _serialize(snapshot, confirmed, total, team_id, team_name):
+    state = {key: value for key, value in snapshot.items() if key not in ("rewardedChallengeIds", "drawReceipts")}
     state.update(
+        drawCost=DRAW_COST,
+        drawItems=DRAW_ITEMS,
         solved=len(confirmed),
         total=total,
         # Already-open tree pages still read this field until they reload.
@@ -319,6 +278,7 @@ def _serialize(snapshot, confirmed, total, team_name):
         maxPlacements=MAX_PLACEMENTS,
         csrfToken=session.get("nonce"),
         challengeUrl=url_for("challenges.listing"),
+        teamId=team_id,
         teamName=team_name,
     )
     return state
@@ -330,6 +290,15 @@ def _team_request(payload=None):
     except TreeError as error:
         return _json({"error": str(error)}, error.status)
 
+    handler = None
+    if payload is not None:
+        action = payload.get("action")
+        if action == "purchase":
+            return _json({"error": "장식 상점이 뽑기로 바뀌었어요. 페이지를 새로고침해 주세요."}, 400)
+        if not isinstance(action, str) or action not in TREE_ACTIONS:
+            return _json({"error": "알 수 없는 트리 작업이에요."}, 400)
+        handler = TREE_ACTIONS[action]
+
     settings = _settings()
     if payload is None:
         row = TreeState.query.filter_by(team_id=team_id).one_or_none()
@@ -337,7 +306,7 @@ def _team_request(payload=None):
             confirmed, total = _team_solve_progress(team_id, settings.challenge_ids)
             updates = _solve_updates(row.snapshot, confirmed, settings.points_per_solve)
             if not updates:
-                return _json({"state": _serialize(row.snapshot, confirmed, total, team_name)})
+                return _json({"state": _serialize(row.snapshot, confirmed, total, team_id, team_name)})
 
         # End the unlocked read transaction before re-reading the rows under lock.
         db.session.rollback()
@@ -360,10 +329,10 @@ def _team_request(payload=None):
         snapshot.update(updates)
 
         error = reward = None
-        if payload is not None:
+        if handler is not None:
             try:
-                reward = _apply_action(snapshot, payload, settings.catalogue)
-            except TreeError as caught:
+                reward = handler(snapshot, payload, settings.catalogue)
+            except (TreeError, DrawError) as caught:
                 error = caught
 
         try:
@@ -385,7 +354,7 @@ def _team_request(payload=None):
                 continue
             raise
 
-        result = {"state": _serialize(snapshot, confirmed, total, team_name)}
+        result = {"state": _serialize(snapshot, confirmed, total, team_id, team_name)}
         if error:
             result["error"] = str(error)
             return _json(result, error.status)
@@ -461,7 +430,7 @@ def load(app):
     app.extensions["christmas_tree"] = TreeSettings(
         catalogue,
         challenge_ids,
-        _integer_setting("CHRISTMAS_TREE_STARTING_POINTS", 30000),
+        _integer_setting("CHRISTMAS_TREE_STARTING_POINTS", 1000),
         _integer_setting("CHRISTMAS_TREE_POINTS_PER_SOLVE", 500),
     )
     TreeState.__table__.create(bind=db.engine, checkfirst=True)

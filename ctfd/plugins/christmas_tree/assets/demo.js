@@ -1,4 +1,5 @@
 import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
+import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
 (() => {
   const treePage = document.querySelector('.christmas-tree');
@@ -26,12 +27,14 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
   const pointBalance = document.querySelector('#point-balance');
   const solvedCount = document.querySelector('#solved-count');
   const challengeCount = document.querySelector('#challenge-count');
-  const shop = document.querySelector('#shop-items');
-  const shopFeedback = document.querySelector('#shop-feedback');
+  const effectsPanel = document.querySelector('#effects-panel');
+  const effectList = document.querySelector('#owned-effects');
+  const effectsFeedback = document.querySelector('#effects-feedback');
   const scene = document.querySelector('.tree-scene');
   const scenePicker = document.querySelector('#scene-picker');
-  const outdoorChoice = scenePicker.querySelector('[data-scene-choice="outdoor"]');
-  const indoorChoice = scenePicker.querySelector('[data-scene-choice="indoor"]');
+  const sceneChoices = Array.from(scenePicker.querySelectorAll('[data-scene-choice]'));
+  const sceneIds = new Set(sceneChoices.map(choice => choice.dataset.sceneChoice));
+  const dollTemplate = document.getElementById('draw-doll-template');
   const treeArt = document.querySelector('#tree-art');
   const lightCords = document.querySelector('#light-cords');
   const growthName = document.querySelector('#growth-name');
@@ -41,20 +44,10 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
   const ornaments = new Map(
     Array.from(tray.querySelectorAll('button[data-ornament]'), (button) => [button.dataset.ornament, button]),
   );
-  const shopItems = Array.from(shop.querySelectorAll('.shop-card[data-shop-id]'), (card) => ({
-    card,
-    id: card.dataset.shopId,
-    action: card.querySelector('.shop-action'),
-    ownedCount: card.querySelector('.shop-owned-count'),
-    name: card.dataset.name,
-    price: Number(card.dataset.price),
-    limit: Number(card.dataset.limit ?? Infinity),
-    ornamentId: card.dataset.ornamentId,
-    effect: card.dataset.effect,
-  }));
+  const effectButtons = new Map();
   let owned = new Map();
   const placed = new Map();
-  let purchasedEffects = new Set();
+  let ownedEffects = new Set();
   let activeEffects = new Set();
   const pointFormat = new Intl.NumberFormat('ko-KR');
   const presentId = '10';
@@ -109,6 +102,46 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
   let pageActive = true;
   let teamPollingAllowed = true;
   let renderedView = null;
+  const drawPanel = setupDrawPanel(runEconomyAction);
+
+  function addOwnedDolls(items) {
+    for (const item of items) {
+      const id = item.ornamentId;
+      if (!id || !quantityOwned(id) || ornaments.has(id)) continue;
+      const button = dollTemplate.content.firstElementChild.cloneNode(true);
+      button.dataset.ornament = id;
+      button.dataset.name = item.name;
+      button.querySelector('img').src = item.asset;
+      button.querySelector('.doll-name').textContent = item.name;
+      ornaments.set(id, button);
+      tray.append(button);
+    }
+  }
+
+  function currentScene() {
+    if (activeEffects.has('santa-miku')) return 'santa-miku';
+    return activeEffects.has('indoor') ? 'indoor' : 'outdoor';
+  }
+
+  function syncEffectButtons(items) {
+    for (const [effect, button] of effectButtons) {
+      if (!ownedEffects.has(effect)) {
+        button.remove();
+        effectButtons.delete(effect);
+      }
+    }
+    for (const { effect, name } of items) {
+      if (!ownedEffects.has(effect) || sceneIds.has(effect) || effectButtons.has(effect)) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tree-effect';
+      button.dataset.effect = effect;
+      button.textContent = name;
+      effectButtons.set(effect, button);
+      effectList.append(button);
+    }
+    effectsPanel.hidden = effectButtons.size === 0;
+  }
 
   function ornamentName(id) {
     const button = ornaments.get(id);
@@ -192,41 +225,27 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
     stageStatus.textContent = message;
   }
 
-  function updateShop() {
+  function updateEconomyControls() {
     pointBalance.textContent = ready ? pointFormat.format(points) : '—';
     solvedCount.textContent = ready ? solved : '—';
     challengeCount.textContent = ready ? totalChallenges : '—';
-    const isIndoor = activeEffects.has('indoor');
-    outdoorChoice.setAttribute('aria-pressed', String(!isIndoor));
-    indoorChoice.setAttribute('aria-pressed', String(isIndoor));
-    outdoorChoice.disabled = !ready || economyBusy;
-    indoorChoice.disabled = !ready || economyBusy || !purchasedEffects.has('indoor');
+    for (const choice of sceneChoices) {
+      const id = choice.dataset.sceneChoice;
+      const unlocked = id === 'outdoor' || ownedEffects.has(id);
+      choice.hidden = id === 'santa-miku' && !unlocked;
+      choice.disabled = !ready || economyBusy || !unlocked;
+      choice.setAttribute('aria-pressed', String(id === currentScene()));
+    }
+    drawPanel.setBusy(economyBusy);
 
-    for (const { card, action, ownedCount, name, price, limit, ornamentId, effect } of shopItems) {
-      const count = quantityOwned(ornamentId);
-      if (ownedCount) ownedCount.textContent = count > 0 ? `보유 ${count}개` : '';
-
-      const atLimit = Boolean(ornamentId) && count >= limit;
-      let label;
-      if (atLimit) {
-        card.dataset.state = 'owned';
-        label = limit === 1 ? '보유 중' : '한도 도달';
-      } else if (purchasedEffects.has(effect)) {
-        const active = activeEffects.has(effect);
-        card.dataset.state = active ? 'active' : 'inactive';
-        label = active ? '해제' : '적용';
-      } else {
-        card.dataset.state = points >= price ? 'available' : 'unaffordable';
-        label = points >= price ? '구매' : '포인트 부족';
-      }
-      action.disabled = !ready || economyBusy || atLimit || card.dataset.state === 'unaffordable';
-      action.textContent = label;
-      action.setAttribute('aria-label', `${name} ${label}`);
+    for (const [effect, button] of effectButtons) {
+      button.disabled = !ready || economyBusy;
+      button.setAttribute('aria-pressed', String(activeEffects.has(effect)));
     }
   }
 
-  function showShopFeedback(state, message) {
-    setFeedback(shopFeedback, state, message);
+  function showEffectsFeedback(state, message) {
+    setFeedback(effectsFeedback, state, message);
   }
 
   function setFeedback(element, state, message) {
@@ -284,7 +303,10 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
     totalChallenges = state.total;
     maxPlacements = state.maxPlacements ?? Infinity;
     owned = new Map(Object.entries(state.inventory));
-    purchasedEffects = new Set(state.purchasedEffects);
+    ownedEffects = new Set(state.purchasedEffects);
+    syncEffectButtons(state.drawItems);
+    addOwnedDolls(state.drawItems);
+    drawPanel.sync(state);
     const nextEffects = new Set(state.activeEffects);
     for (const effect of new Set([...activeEffects, ...nextEffects])) {
       scene.toggleAttribute(`data-effect-${effect}`, nextEffects.has(effect));
@@ -306,7 +328,7 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
       restoreLayout(placements, growth);
     }
     updateInterface();
-    updateShop();
+    updateEconomyControls();
     updateGrowthChoices();
     renderedView = viewKey;
   }
@@ -329,15 +351,16 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
     }
   }
 
-  async function runEconomyAction(payload, onSuccess, feedback) {
+  async function runEconomyAction(payload, onSuccess, feedback, onRejected) {
     if (!ready || economyBusy) return false;
     economyBusy = true;
-    updateShop();
+    updateEconomyControls();
     renderGifts();
     try {
       return await enqueueRequest(async () => {
         const { response, data } = await requestTeam(payload);
         if (!response.ok || !data.state) {
+          if (data.state && (response.status === 400 || response.status === 409)) onRejected?.();
           if (data.state) applyTeamState(data.state);
           throw new Error(data.error || '요청을 처리하지 못했어요.');
         }
@@ -350,7 +373,7 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
       return false;
     } finally {
       economyBusy = false;
-      updateShop();
+      updateEconomyControls();
       renderGifts();
     }
   }
@@ -449,28 +472,24 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
     const choice = event.target.closest('button[data-scene-choice]');
     if (!choice || choice.disabled) return;
 
-    const isIndoor = choice === indoorChoice;
-    if (isIndoor === activeEffects.has('indoor')) return;
-
-    runEconomyAction({ action: 'toggle-effect', effect: 'indoor', active: isIndoor }, () => {
-      showShopFeedback('success', `${isIndoor ? '집 안' : '집 밖'} 배경을 적용했어요.`);
-    }, showShopFeedback);
+    const next = choice.dataset.sceneChoice;
+    const current = currentScene();
+    if (next === current) return;
+    const active = next !== 'outdoor';
+    runEconomyAction({ action: 'toggle-effect', effect: active ? next : current, active }, () => {
+      showEffectsFeedback('success', `${choice.textContent} 배경을 적용했어요.`);
+    }, showEffectsFeedback);
   });
 
-  for (const { id, action, name, effect } of shopItems) {
-    action.addEventListener('click', () => {
-      if (purchasedEffects.has(effect)) {
-        const active = !activeEffects.has(effect);
-        runEconomyAction({ action: 'toggle-effect', effect, active }, () => {
-          showShopFeedback('success', `${name} ${active ? '적용' : '해제'} 완료`);
-        }, showShopFeedback);
-        return;
-      }
-      runEconomyAction({ action: 'purchase', item: id }, () => {
-        showShopFeedback('success', `${name} 구매 완료`);
-      }, showShopFeedback);
-    });
-  }
+  effectList.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-effect]');
+    if (!button || button.disabled) return;
+    const effect = button.dataset.effect;
+    const active = !activeEffects.has(effect);
+    runEconomyAction({ action: 'toggle-effect', effect, active }, () => {
+      showEffectsFeedback('success', `${button.textContent} 효과를 ${active ? '켰어요' : '껐어요'}.`);
+    }, showEffectsFeedback);
+  });
 
   function positionOnScene(clientX, clientY) {
     const bounds = scene.getBoundingClientRect();
@@ -664,7 +683,7 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
   }
 
   function keyboardPlacement(ornamentId) {
-    const preferred = defaultPositions[ornamentId];
+    const preferred = defaultPositions[ornamentId] ?? { x: 0.5, y: 0.52 };
     const options = [preferred, ...Object.values(defaultPositions), { x: 0.24, y: 0.3 }, { x: 0.75, y: 0.3 }, { x: 0.2, y: 0.75 }, { x: 0.8, y: 0.75 }];
     const positions = Array.from(placed.values(), (entry) => entry.position);
     return options.find((option) => positions.every(({ x, y }) => Math.hypot(x - option.x, y - option.y) >= 0.1)) ?? preferred;
@@ -1090,7 +1109,7 @@ import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
     event.returnValue = '';
   });
   updateInterface();
-  updateShop();
+  updateEconomyControls();
   selectGrowth(0);
   refreshTeam().finally(scheduleTeamPoll);
 })();
