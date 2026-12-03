@@ -250,7 +250,7 @@ import { setupDrawPanel } from './draw-panel.js?v=4dcd7b7b6646';
   }
 
   function showEffectsFeedback(state, message) {
-    setFeedback(effectsFeedback, state, message);
+    setFeedback(effectsPanel.hidden ? teamFeedback : effectsFeedback, state, message);
   }
 
   function setFeedback(element, state, message) {

@@ -3,14 +3,14 @@
 
 {% block stylesheets %}
   {{ super() }}
-  <link rel="stylesheet" href="./demo.css?v=4a205f03e1a4">
+  <link rel="stylesheet" href="./demo.css?v=e2af1ee456c4">
 {% endblock %}
 
 {% block scripts %}
   {{ super() }}
   <link rel="modulepreload" href="./scene-export.js?v=b02204d4f48e">
   <link rel="modulepreload" href="./draw-panel.js?v=4dcd7b7b6646">
-  <script type="module" src="./demo.js?v=f41bf6e7f0a9"></script>
+  <script type="module" src="./demo.js?v=25f8f427f16d"></script>
 {% endblock %}
 
 {% block content %}
@@ -25,86 +25,128 @@
     </header>
 
     <div class="workbench">
-      <section class="panel tree-panel" aria-labelledby="tree-title">
-        <div class="panel-heading">
-          <div class="tree-heading-title">
-            <h2 id="tree-title">팀 트리</h2>
-            <span class="growth-badge" id="growth-name">묘목</span>
-          </div>
-          <div id="scene-picker" role="group" aria-label="배경 선택">
-            <span class="scene-picker-label" aria-hidden="true">배경</span>
-            <div class="scene-picker-options">
-              <button type="button" data-scene-choice="outdoor" aria-pressed="true">집 밖</button>
-              <button type="button" data-scene-choice="indoor" aria-pressed="false" disabled>집 안</button>
-              <button type="button" data-scene-choice="santa-miku" aria-pressed="false" hidden>산타걸 미쿠</button>
+      <div class="tree-column">
+        <section class="panel tree-panel" aria-labelledby="tree-title">
+          <div class="panel-heading">
+            <div class="tree-heading-title">
+              <h2 id="tree-title">팀 트리</h2>
+              <span class="growth-badge" id="growth-name">묘목</span>
             </div>
-          </div>
-          <div class="tree-heading-stats">
-            <div class="count">배치 <strong id="placed-count">0</strong>개</div>
-          </div>
-        </div>
-        <div id="growth-picker" role="group" aria-label="트리 종류 선택">
-          <button type="button" data-growth-choice="1" aria-pressed="true" disabled><span class="growth-choice-name">묘목</span></button>
-          <button type="button" data-growth-choice="2" aria-pressed="false" disabled><span class="growth-choice-name">어린 전나무</span></button>
-          <button type="button" data-growth-choice="3" aria-pressed="false" disabled><span class="growth-choice-name">성탄 전나무</span></button>
-          <button type="button" data-growth-choice="4" aria-pressed="false" disabled><span class="growth-choice-name">별빛 전나무</span></button>
-          <button type="button" data-growth-choice="5" aria-pressed="false" disabled><span class="growth-choice-name">세계수</span></button>
-        </div>
-        <div class="tree-scene" data-growth="1" role="group" aria-label="트리와 장식을 놓을 수 있는 배경">
-          <img src="./images/winter-glade.jpg" alt="" class="scene-illustration scene-exterior" draggable="false">
-          <img loading="lazy" decoding="async" src="./images/winter-cottage.jpg" alt="집 안 배경" class="scene-illustration scene-interior" draggable="false">
-          <img loading="lazy" decoding="async" src="./images/draw/santa-miku.webp" alt="" class="scene-illustration scene-miku" draggable="false">
-          <img loading="lazy" decoding="async" src="./images/cottage-window.png" alt="" class="scene-illustration scene-fixture scene-window" draggable="false">
-          <img loading="lazy" decoding="async" src="./images/cottage-fireplace.png" alt="" class="scene-illustration scene-fixture scene-fireplace" draggable="false">
-          <div class="night-moon" aria-hidden="true"></div>
-          <div class="star-field" aria-hidden="true"></div>
-          <span class="sparkle sparkle-left" aria-hidden="true">✧</span>
-          <span class="sparkle sparkle-right" aria-hidden="true">✦</span>
-          <div class="snow-ground" aria-hidden="true"></div>
-          <div id="tree-stage">
-            <div class="tree-visual">
-              <img class="tree-art" id="tree-art" src="./images/tree-growth-1.png" alt="묘목" draggable="false"
-                data-growth-1="./images/tree-growth-1.png" data-growth-2="./images/tree-growth-2.png" data-growth-3="./images/tree-growth-3.png"
-                data-growth-4="./images/tree-growth-4.png" data-growth-5="./images/tree-growth-5.png">
-              <div class="snow-on-tree" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="falling-snow" aria-hidden="true"></div>
-          <svg id="light-cords" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div id="tree-decorations"></div>
-          <div class="delivery-area">
-            <div id="santa" class="santa-actor" aria-hidden="true" hidden>
-              <div class="santa-sleigh">
-                <img loading="lazy" decoding="async" src="./images/season-santa.png" class="santa-sprite" alt="" draggable="false">
-                <img loading="lazy" decoding="async" src="./images/season-present.png" class="santa-parcel gift-package" alt="" draggable="false">
+            <div id="scene-picker" role="group" aria-label="배경 선택">
+              <span class="scene-picker-label" aria-hidden="true">배경</span>
+              <div class="scene-picker-options">
+                <button type="button" data-scene-choice="outdoor" aria-pressed="true">집 밖</button>
+                <button type="button" data-scene-choice="indoor" aria-pressed="false" disabled>집 안</button>
+                <button type="button" data-scene-choice="santa-miku" aria-pressed="false" hidden>산타걸 미쿠</button>
               </div>
             </div>
-            <div id="gift-row" class="gift-row" role="group" aria-label="트리 밑 선물 상자"></div>
-            <template id="gift-packages">
-              <img src="./images/season-present.png" class="gift-package" alt="" draggable="false">
-              <img src="./images/parcel-green.png" class="gift-package" alt="" draggable="false">
-              <img src="./images/parcel-blue.png" class="gift-package" alt="" draggable="false">
-              <img src="./images/parcel-burgundy.png" class="gift-package" alt="" draggable="false">
-              <img src="./images/parcel-gold.png" class="gift-package" alt="" draggable="false">
-            </template>
+            <div class="tree-heading-stats">
+              <div class="count">배치 <strong id="placed-count">0</strong>개</div>
+            </div>
           </div>
-          <p id="stage-status" class="visually-hidden" role="status"></p>
-        </div>
-        <div class="panel-footer">
-          <p>장식을 선택해 크기를 바꾸거나 뺄 수 있어요. 전구 줄은 양끝을 잡아 옮겨요.</p>
-          <div class="ornament-size-control" id="ornament-size-control" hidden>
-            <label for="ornament-size" id="ornament-size-label">장식 크기</label>
-            <input type="range" id="ornament-size" min="30" max="160" step="10" value="100">
-            <output id="ornament-size-value" for="ornament-size" aria-hidden="true">100%</output>
+          <div id="growth-picker" role="group" aria-label="트리 종류 선택">
+            <button type="button" data-growth-choice="1" aria-pressed="true" disabled><span class="growth-choice-name">묘목</span></button>
+            <button type="button" data-growth-choice="2" aria-pressed="false" disabled><span class="growth-choice-name">어린 전나무</span></button>
+            <button type="button" data-growth-choice="3" aria-pressed="false" disabled><span class="growth-choice-name">성탄 전나무</span></button>
+            <button type="button" data-growth-choice="4" aria-pressed="false" disabled><span class="growth-choice-name">별빛 전나무</span></button>
+            <button type="button" data-growth-choice="5" aria-pressed="false" disabled><span class="growth-choice-name">세계수</span></button>
           </div>
-          <button type="button" id="open-next-gift" class="gift-shortcut" hidden>선물 열기</button>
-          <button type="button" id="remove-decoration" class="remove-button" disabled>장식 빼기</button>
-          <button type="button" id="reset-layout" class="reset-button" disabled><span aria-hidden="true">↺</span> 배치 초기화</button>
-          <button type="button" id="download-scene" class="download-button"><span aria-hidden="true">↓</span> PNG 저장</button>
-          <p id="layout-feedback" role="status"></p>
-          <p id="scene-export-status" class="visually-hidden" role="status"></p>
-        </div>
-      </section>
+          <div class="tree-scene" data-growth="1" role="group" aria-label="트리와 장식을 놓을 수 있는 배경">
+            <img src="./images/winter-glade.jpg" alt="" class="scene-illustration scene-exterior" draggable="false">
+            <img loading="lazy" decoding="async" src="./images/winter-cottage.jpg" alt="집 안 배경" class="scene-illustration scene-interior" draggable="false">
+            <img loading="lazy" decoding="async" src="./images/draw/santa-miku.webp" alt="" class="scene-illustration scene-miku" draggable="false">
+            <img loading="lazy" decoding="async" src="./images/cottage-window.png" alt="" class="scene-illustration scene-fixture scene-window" draggable="false">
+            <img loading="lazy" decoding="async" src="./images/cottage-fireplace.png" alt="" class="scene-illustration scene-fixture scene-fireplace" draggable="false">
+            <div class="night-moon" aria-hidden="true"></div>
+            <div class="star-field" aria-hidden="true"></div>
+            <span class="sparkle sparkle-left" aria-hidden="true">✧</span>
+            <span class="sparkle sparkle-right" aria-hidden="true">✦</span>
+            <div class="snow-ground" aria-hidden="true"></div>
+            <div id="tree-stage">
+              <div class="tree-visual">
+                <img class="tree-art" id="tree-art" src="./images/tree-growth-1.png" alt="묘목" draggable="false"
+                  data-growth-1="./images/tree-growth-1.png" data-growth-2="./images/tree-growth-2.png" data-growth-3="./images/tree-growth-3.png"
+                  data-growth-4="./images/tree-growth-4.png" data-growth-5="./images/tree-growth-5.png">
+                <div class="snow-on-tree" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="falling-snow" aria-hidden="true"></div>
+            <svg id="light-cords" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="tree-decorations"></div>
+            <div class="delivery-area">
+              <div id="santa" class="santa-actor" aria-hidden="true" hidden>
+                <div class="santa-sleigh">
+                  <img loading="lazy" decoding="async" src="./images/season-santa.png" class="santa-sprite" alt="" draggable="false">
+                  <img loading="lazy" decoding="async" src="./images/season-present.png" class="santa-parcel gift-package" alt="" draggable="false">
+                </div>
+              </div>
+              <div id="gift-row" class="gift-row" role="group" aria-label="트리 밑 선물 상자"></div>
+              <template id="gift-packages">
+                <img src="./images/season-present.png" class="gift-package" alt="" draggable="false">
+                <img src="./images/parcel-green.png" class="gift-package" alt="" draggable="false">
+                <img src="./images/parcel-blue.png" class="gift-package" alt="" draggable="false">
+                <img src="./images/parcel-burgundy.png" class="gift-package" alt="" draggable="false">
+                <img src="./images/parcel-gold.png" class="gift-package" alt="" draggable="false">
+              </template>
+            </div>
+            <p id="stage-status" class="visually-hidden" role="status"></p>
+          </div>
+          <div class="panel-footer">
+            <p>장식을 선택해 크기를 바꾸거나 뺄 수 있어요. 전구 줄은 양끝을 잡아 옮겨요.</p>
+            <div class="ornament-size-control" id="ornament-size-control" hidden>
+              <label for="ornament-size" id="ornament-size-label">장식 크기</label>
+              <input type="range" id="ornament-size" min="30" max="160" step="10" value="100">
+              <output id="ornament-size-value" for="ornament-size" aria-hidden="true">100%</output>
+            </div>
+            <button type="button" id="open-next-gift" class="gift-shortcut" hidden>선물 열기</button>
+            <button type="button" id="remove-decoration" class="remove-button" disabled>장식 빼기</button>
+            <button type="button" id="reset-layout" class="reset-button" disabled><span aria-hidden="true">↺</span> 배치 초기화</button>
+            <button type="button" id="download-scene" class="download-button"><span aria-hidden="true">↓</span> PNG 저장</button>
+            <p id="layout-feedback" role="status"></p>
+            <p id="scene-export-status" class="visually-hidden" role="status"></p>
+          </div>
+        </section>
+
+        <section class="draw-panel" id="shop" aria-labelledby="draw-title">
+          <div class="draw-showcase">
+            <div id="draw-stage" class="draw-stage" data-phase="idle" aria-hidden="true">
+              <img class="draw-garland" src="./window-pine-garland.webp" alt="">
+              <div class="draw-halo"></div>
+              <div class="parcel-shadow"></div>
+              <div class="draw-parcel">
+                <img class="parcel-body" src="./images/season-present.png" alt="">
+                <img class="parcel-lid" src="./images/season-present.png" alt="">
+              </div>
+              <div class="draw-burst">
+                {% for i in range(12) %}<i style="--i:{{ i }}"></i>{% endfor %}
+              </div>
+              <span id="draw-preview"></span>
+              <strong id="draw-result-name"></strong>
+            </div>
+            <div class="draw-controls">
+              <h2 id="draw-title">크리스마스 장식 뽑기</h2>
+              <p class="draw-description">상자를 열면 우리 팀이 아직 갖지 않은 장식이나 배경이 하나 나와요.</p>
+              <dl class="draw-wallet">
+                <div><dt>장식 포인트</dt><dd><strong id="point-balance" aria-live="polite">—</strong> pt</dd></div>
+                <div><dt>모은 품목</dt><dd id="draw-collected">—</dd></div>
+              </dl>
+              <p id="point-adjustment" hidden>정답 취소로 돌려줄 포인트가 남아 있어요. 다음 보상으로 잔액을 채울 수 있어요.</p>
+              <button type="button" id="draw-once" disabled><span id="draw-button-label">1회 뽑기 · 150pt</span></button>
+              <p id="draw-feedback" role="status"></p>
+            </div>
+          </div>
+          <details id="draw-odds">
+            <summary>품목별 뽑기 확률</summary>
+            <p>보유 중인 품목과 미개봉 선물에 들어 있는 장식은 뽑기에서 제외해요. 남은 품목은 기본 확률에 비례해 나와요.</p>
+            <div class="draw-odds-scroll" tabindex="0" role="region" aria-label="품목별 뽑기 확률표">
+              <table>
+                <thead><tr><th scope="col">품목</th><th scope="col">기본 확률</th><th scope="col">이번 뽑기</th></tr></thead>
+                <tbody id="draw-odds-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      </div>
 
       <div class="sidebar">
         <section class="panel flag-panel" aria-labelledby="flag-title">
@@ -125,7 +167,7 @@
         <section class="panel tray-panel" aria-labelledby="tray-title">
           <div class="panel-heading">
             <h2 id="tray-title">장식함</h2>
-            <div class="count">보유 <strong id="unlocked-count">0</strong>개</div>
+            <span class="count">보유 <strong id="unlocked-count">0</strong>개</span>
           </div>
           <div id="ornament-tray" class="ornament-tray">
             <button type="button" class="tray-item" data-ornament="1" data-name="황금 별" aria-disabled="true">
@@ -181,51 +223,10 @@
         <section id="effects-panel" class="panel effects-panel" aria-labelledby="effects-title" hidden>
           <h2 id="effects-title">배경 효과</h2>
           <div id="owned-effects"></div>
+          <p id="effects-feedback" role="status"></p>
         </section>
-        <p id="effects-feedback" role="status"></p>
       </div>
     </div>
-
-    <section class="draw-panel" id="shop" aria-labelledby="draw-title">
-      <div class="draw-showcase">
-        <div id="draw-stage" class="draw-stage" data-phase="idle" aria-hidden="true">
-          <img class="draw-garland" src="./window-pine-garland.webp" alt="">
-          <div class="draw-halo"></div>
-          <div class="parcel-shadow"></div>
-          <div class="draw-parcel">
-            <img class="parcel-body" src="./images/season-present.png" alt="">
-            <img class="parcel-lid" src="./images/season-present.png" alt="">
-          </div>
-          <div class="draw-burst">
-            {% for i in range(12) %}<i style="--i:{{ i }}"></i>{% endfor %}
-          </div>
-          <span id="draw-preview"></span>
-          <strong id="draw-result-name"></strong>
-        </div>
-        <div class="draw-controls">
-          <h2 id="draw-title">크리스마스 장식 뽑기</h2>
-          <p class="draw-description">상자를 열면 우리 팀이 아직 갖지 않은 장식이나 배경이 하나 나와요.</p>
-          <dl class="draw-wallet">
-            <div><dt>장식 포인트</dt><dd><strong id="point-balance" aria-live="polite">—</strong> pt</dd></div>
-            <div><dt>모은 품목</dt><dd id="draw-collected">—</dd></div>
-          </dl>
-          <p id="point-adjustment" hidden>정답 취소로 돌려줄 포인트가 남아 있어요. 다음 보상으로 잔액을 채울 수 있어요.</p>
-          <button type="button" id="draw-once" disabled><span id="draw-button-label">1회 뽑기 · 150pt</span></button>
-          <p id="draw-feedback" role="status"></p>
-          <a class="draw-to-tree" href="#tree-title">트리 꾸미기로 돌아가기 <span aria-hidden="true">↑</span></a>
-        </div>
-      </div>
-      <details id="draw-odds">
-        <summary>품목별 뽑기 확률</summary>
-        <p>보유 중인 품목과 미개봉 선물에 들어 있는 장식은 뽑기에서 제외해요. 남은 품목은 기본 확률에 비례해 나와요.</p>
-        <div class="draw-odds-scroll" tabindex="0" role="region" aria-label="품목별 뽑기 확률표">
-          <table>
-            <thead><tr><th scope="col">품목</th><th scope="col">기본 확률</th><th scope="col">이번 뽑기</th></tr></thead>
-            <tbody id="draw-odds-rows"></tbody>
-          </table>
-        </div>
-      </details>
-    </section>
     <template id="draw-doll-template">
       <button type="button" class="tray-item">
         <span class="ornament-icon ornament-sprite ornament-doll" aria-hidden="true"><img loading="lazy" decoding="async" alt="" draggable="false"></span>
