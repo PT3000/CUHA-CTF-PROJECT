@@ -8,7 +8,6 @@ from copy import deepcopy
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
-from secrets import choice
 
 from flask import (
     Blueprint,
@@ -24,17 +23,20 @@ from flask import (
 )
 from sqlalchemy.exc import IntegrityError
 
-from CTFd.models import Challenges, Solves, Teams, db
+from CTFd.models import Challenges, Solves, Teams, Users, db
 from CTFd.utils.config import is_teams_mode
 from CTFd.utils.user import get_current_user, is_verified
 
 from .draw import DRAW_COST, DRAW_ITEMS, DrawError, apply_draw
+from .rewards import (
+    GIFT_ORNAMENT_IDS, GiftError, open_gift, pending_gifts, reserved_ornaments,
+    rewards_need_sync, sync_rewards,
+)
 from .site import register_site
 
 
 ASSETS = Path(__file__).resolve().with_name("assets")
 TREE_TEMPLATE = "plugins/christmas_tree/templates/site/tree.html"
-GIFT_ORNAMENT_IDS = ("1", "2", "3", "4", "5")
 CORD_IDS = {"8", "9"}
 TREE_STYLE_COUNT = 5
 MAX_PLACEMENTS = 256
@@ -125,6 +127,16 @@ def _team_identity():
     return team.id, team.name
 
 
+def _lock_team_member(team_id, user_id, *, visible=False):
+    team = db.session.query(Teams.id).filter_by(id=team_id, banned=False)
+    if visible:
+        team = team.filter_by(hidden=False)
+    if team.with_for_update().one_or_none() is None:
+        return False
+    member = db.session.query(Users.id).filter_by(id=user_id, team_id=team_id, banned=False)
+    return member.with_for_update().one_or_none() is not None
+
+
 def _initial_snapshot(points):
     return {
         "points": points,
@@ -143,24 +155,20 @@ def _team_solve_progress(team_id, challenge_ids):
     eligible = db.session.query(Challenges.id).filter(Challenges.state == "visible")
     if challenge_ids:
         eligible = eligible.filter(Challenges.id.in_(challenge_ids))
-    total = eligible.count()
-    confirmed = db.session.query(Solves.challenge_id).filter(
-        Solves.team_id == team_id,
-        Solves.challenge_id.in_(eligible.statement),
-    )
-    return {challenge_id for (challenge_id,) in confirmed}, total
+    eligible_ids = {key for (key,) in eligible}
+    # Visibility controls new awards. An existing grant is revoked only when
+    # the team no longer has the solve, not when organizers hide a challenge.
+    solved = {key for (key,) in db.session.query(Solves.challenge_id).filter_by(team_id=team_id)}
+    return eligible_ids & solved, len(eligible_ids), solved
 
 
-def _solve_updates(snapshot, confirmed, points_per_solve):
-    updates = {}
-    rewarded = set(snapshot["rewardedChallengeIds"])
-    new_ids = confirmed - rewarded
-    if new_ids:
-        updates["rewardedChallengeIds"] = sorted(rewarded | new_ids)
-        updates["points"] = snapshot["points"] + len(new_ids) * points_per_solve
-        updates["pendingGifts"] = snapshot["pendingGifts"] + len(new_ids)
-
-    return updates
+def sync_team_rewards(snapshot, team_id, settings):
+    confirmed, total, solved = _team_solve_progress(team_id, settings.challenge_ids)
+    try:
+        sync_rewards(snapshot, confirmed, solved, settings.points_per_solve)
+    except GiftError as error:
+        raise TreeError(str(error), error.status) from error
+    return confirmed, total
 
 
 def _toggle_effect(snapshot, payload, catalogue):
@@ -180,20 +188,6 @@ def _toggle_effect(snapshot, payload, catalogue):
     else:
         active_effects.discard(effect)
     snapshot["activeEffects"] = sorted(active_effects)
-
-
-def _open_gift(snapshot):
-    if snapshot["pendingGifts"] < 1:
-        raise TreeError("열 수 있는 선물이 없어요.", 409)
-    inventory = snapshot["inventory"]
-    available = [ornament for ornament in GIFT_ORNAMENT_IDS if ornament not in inventory]
-    snapshot["pendingGifts"] -= 1
-    if available:
-        ornament = choice(available)
-        inventory[ornament] = 1
-        return {"ornamentId": ornament}
-    snapshot["points"] += 300
-    return {"points": 300}
 
 
 def _coordinate(placement, key):
@@ -253,9 +247,9 @@ def _save_layout(snapshot, payload, catalogue):
 
 
 TREE_ACTIONS = {
-    "draw": lambda snapshot, payload, catalogue: apply_draw(snapshot, payload),
+    "draw": lambda snapshot, payload, catalogue: apply_draw(snapshot, payload, reserved_ornaments(snapshot)),
     "toggle-effect": _toggle_effect,
-    "open-gift": lambda snapshot, payload, catalogue: _open_gift(snapshot),
+    "open-gift": lambda snapshot, payload, catalogue: open_gift(snapshot, payload.get("giftId")),
     "save-layout": _save_layout,
 }
 
@@ -267,8 +261,14 @@ def _json(payload, status=200):
 
 
 def _serialize(snapshot, confirmed, total, team_id, team_name):
-    state = {key: value for key, value in snapshot.items() if key not in ("rewardedChallengeIds", "drawReceipts")}
+    state = {key: snapshot[key] for key in (
+        "points", "inventory", "purchasedEffects", "activeEffects", "placements", "growth", "layoutVersion",
+    )}
+    gift_ids = [gift["id"] for gift in pending_gifts(snapshot)]
     state.update(
+        pendingGifts=len(gift_ids),
+        pendingGiftIds=gift_ids,
+        reservedOrnamentIds=sorted(reserved_ornaments(snapshot)),
         drawCost=DRAW_COST,
         drawItems=DRAW_ITEMS,
         solved=len(confirmed),
@@ -298,41 +298,42 @@ def _team_request(payload=None):
         if not isinstance(action, str) or action not in TREE_ACTIONS:
             return _json({"error": "알 수 없는 트리 작업이에요."}, 400)
         handler = TREE_ACTIONS[action]
+        if "expectedTeamId" in payload and (
+            type(payload["expectedTeamId"]) is not int or payload["expectedTeamId"] != team_id
+        ):
+            return _json({"error": "소속 팀이 변경됐어요. 트리를 새로고침해 주세요."}, 409)
 
     settings = _settings()
     if payload is None:
         row = TreeState.query.filter_by(team_id=team_id).one_or_none()
         if row is not None:
-            confirmed, total = _team_solve_progress(team_id, settings.challenge_ids)
-            updates = _solve_updates(row.snapshot, confirmed, settings.points_per_solve)
-            if not updates:
+            confirmed, total, solved = _team_solve_progress(team_id, settings.challenge_ids)
+            if not rewards_need_sync(row.snapshot, confirmed, solved):
                 return _json({"state": _serialize(row.snapshot, confirmed, total, team_id, team_name)})
 
-        # End the unlocked read transaction before re-reading the rows under lock.
-        db.session.rollback()
+    user_id = get_current_user().id
+    # The identity checks (and any preliminary state read) can start a
+    # repeatable-read snapshot. Reconcile solves after taking the team lock.
+    db.session.rollback()
 
     for _ in range(3):
         # Lock the existing parent row first. Concurrent initializers never compete for a missing state row.
-        locked_team = (
-            db.session.query(Teams.id)
-            .filter_by(id=team_id, banned=False)
-            .with_for_update()
-            .one_or_none()
-        )
-        if locked_team is None:
+        if not _lock_team_member(team_id, user_id):
             db.session.rollback()
             return _json({"error": "이 팀은 트리 꾸미기를 이용할 수 없어요."}, 403)
         row = TreeState.query.filter_by(team_id=team_id).with_for_update().one_or_none()
         snapshot = deepcopy(row.snapshot) if row else _initial_snapshot(settings.starting_points)
-        confirmed, total = _team_solve_progress(team_id, settings.challenge_ids)
-        updates = _solve_updates(snapshot, confirmed, settings.points_per_solve)
-        snapshot.update(updates)
+        try:
+            confirmed, total = sync_team_rewards(snapshot, team_id, settings)
+        except TreeError as error:
+            db.session.rollback()
+            return _json({"error": str(error)}, error.status)
 
         error = reward = None
         if handler is not None:
             try:
                 reward = handler(snapshot, payload, settings.catalogue)
-            except (TreeError, DrawError) as caught:
+            except (TreeError, DrawError, GiftError) as caught:
                 error = caught
 
         try:
@@ -377,9 +378,9 @@ def page():
         abort(error.status, description=str(error))
     from .contest import submission_status
 
-    submissions_open, tree_submitted = submission_status(team_id)
+    submissions_open, entry_status = submission_status(team_id)
     return render_template(
-        TREE_TEMPLATE, submissions_open=submissions_open, tree_submitted=tree_submitted
+        TREE_TEMPLATE, submissions_open=submissions_open, entry_status=entry_status
     ), {"Cache-Control": "private, no-store"}
 
 

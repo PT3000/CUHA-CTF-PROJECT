@@ -9,8 +9,8 @@
 {% block scripts %}
   {{ super() }}
   <link rel="modulepreload" href="./scene-export.js?v=b02204d4f48e">
-  <link rel="modulepreload" href="./draw-panel.js?v=b9a72f3781a6">
-  <script type="module" src="./demo.js?v=49435eda9258"></script>
+  <link rel="modulepreload" href="./draw-panel.js?v=4dcd7b7b6646">
+  <script type="module" src="./demo.js?v=f41bf6e7f0a9"></script>
 {% endblock %}
 
 {% block content %}
@@ -118,7 +118,7 @@
             <a class="tree-jump" href="{{ url_for('tree_contest.vote') }}">트리 투표</a>
           </div>
           <p id="tree-submit-instruction">트리를 완성하고 제출하기 버튼을 눌러주세요</p>
-          <p id="tree-submit-status" role="status">{% if not submissions_open %}트리 제출이 마감됐어요.{% elif tree_submitted %}우리 팀 트리를 제출했어요. 마감 전까지 다시 제출할 수 있어요.{% endif %}</p>
+          <p id="tree-submit-status" role="status">{% if not submissions_open %}트리 제출이 마감됐어요.{% elif entry_status == 'legacy' %}제출 방식이 바뀌었어요. 투표에 참가하려면 트리를 다시 제출해 주세요.{% elif entry_status == 'submitted' %}우리 팀 트리를 제출했어요. 마감 전까지 다시 제출할 수 있어요.{% endif %}</p>
           <p id="team-feedback" role="status">팀 상태를 불러오는 중이에요.</p>
         </section>
 
@@ -209,6 +209,7 @@
             <div><dt>장식 포인트</dt><dd><strong id="point-balance" aria-live="polite">—</strong> pt</dd></div>
             <div><dt>모은 품목</dt><dd id="draw-collected">—</dd></div>
           </dl>
+          <p id="point-adjustment" hidden>정답 취소로 돌려줄 포인트가 남아 있어요. 다음 보상으로 잔액을 채울 수 있어요.</p>
           <button type="button" id="draw-once" disabled><span id="draw-button-label">1회 뽑기 · 150pt</span></button>
           <p id="draw-feedback" role="status"></p>
           <a class="draw-to-tree" href="#tree-title">트리 꾸미기로 돌아가기 <span aria-hidden="true">↑</span></a>
@@ -216,7 +217,7 @@
       </div>
       <details id="draw-odds">
         <summary>품목별 뽑기 확률</summary>
-        <p>팀이 보유한 품목은 제외하고, 남은 품목의 기본 확률에 비례해 뽑아요.</p>
+        <p>보유 중인 품목과 미개봉 선물에 들어 있는 장식은 뽑기에서 제외해요. 남은 품목은 기본 확률에 비례해 나와요.</p>
         <div class="draw-odds-scroll" tabindex="0" role="region" aria-label="품목별 뽑기 확률표">
           <table>
             <thead><tr><th scope="col">품목</th><th scope="col">기본 확률</th><th scope="col">이번 뽑기</th></tr></thead>

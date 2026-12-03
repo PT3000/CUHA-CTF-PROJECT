@@ -62,6 +62,7 @@ export function setupDrawPanel(runEconomyAction) {
     else if (presenting) buttonLabel.textContent = '획득 완료';
     else if (busy) buttonLabel.textContent = '처리 중…';
     else if (pendingId) buttonLabel.textContent = '지난 뽑기 결과 확인';
+    else if (!remainingWeight && items.some(item => item.reserved)) buttonLabel.textContent = '남은 장식은 선물에서 열어 주세요';
     else if (!remainingWeight) buttonLabel.textContent = '모두 획득했어요';
     else if (!canDraw) buttonLabel.textContent = '포인트 부족';
     else buttonLabel.textContent = `1회 뽑기 · ${team.drawCost}pt`;
@@ -77,7 +78,10 @@ export function setupDrawPanel(runEconomyAction) {
       heading.textContent = item.name;
       row.append(heading);
       row.insertCell().textContent = `${(item.weight / 100).toFixed(2)}%`;
-      row.insertCell().textContent = item.owned ? '보유 중' : `${(item.weight * 100 / remainingWeight).toFixed(2)}%`;
+      const chance = row.insertCell();
+      if (item.owned) chance.textContent = '보유 중';
+      else if (item.reserved) chance.textContent = '선물에 포함';
+      else chance.textContent = `${(item.weight * 100 / remainingWeight).toFixed(2)}%`;
       fragment.append(row);
     }
     rows.replaceChildren(fragment);
@@ -175,11 +179,13 @@ export function setupDrawPanel(runEconomyAction) {
         try { pendingId = sessionStorage.getItem(key) || ''; } catch { /* Storage is optional. */ }
       }
       team = state;
+      const reserved = new Set(state.reservedOrnamentIds);
       items = state.drawItems.map(item => ({
         ...item,
         owned: item.ornamentId ? (state.inventory[item.ornamentId] || 0) > 0 : state.purchasedEffects.includes(item.effect),
+        reserved: reserved.has(item.ornamentId),
       }));
-      remainingWeight = items.reduce((sum, item) => sum + (item.owned ? 0 : item.weight), 0);
+      remainingWeight = items.reduce((sum, item) => sum + (item.owned || item.reserved ? 0 : item.weight), 0);
       collected.textContent = `${items.filter(item => item.owned).length} / ${items.length}`;
       updateButton();
       renderOdds();

@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 try:
@@ -11,6 +12,24 @@ except ModuleNotFoundError as error:
 
 @unittest.skipIf(tree is None, "Requires the CTFd plugin runtime")
 class TreeActionTests(unittest.TestCase):
+    def test_team_change_before_draw_keeps_former_team_state_untouched(self):
+        from flask import Flask
+
+        app = Flask(__name__)
+        with (
+            app.test_request_context(),
+            patch.object(tree, "_team_identity", return_value=(2, "팀")),
+            patch.object(tree, "_settings"),
+            patch.object(tree, "get_current_user", return_value=SimpleNamespace(id=3)),
+            patch.object(tree, "db"),
+            patch.object(tree, "_lock_team_member", return_value=False) as check,
+            patch.object(tree, "sync_team_rewards") as sync,
+        ):
+            _, status = tree._team_request({"action": "draw", "expectedTeamId": 2})
+            self.assertEqual(status, 403)
+            check.assert_called_once_with(2, 3)
+            sync.assert_not_called()
+
     def test_catalogue_uses_draw_items_and_template_assets(self):
         markup = '<img src="./images/test.png"><div data-shop-id="old" data-ornament-id="extra"></div>'
         catalogue = tree.TreeCatalogue(markup)

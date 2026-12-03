@@ -18,19 +18,21 @@
       <section class="panel ballot-notice" aria-label="투표 진행 상태">
         {% if stage == 'submitting' %}
           <p>{{ entry_count }}팀이 트리 사진을 제출했어요. 투표를 열면 사진 제출이 마감돼요.</p>
+          {% if legacy %}<p>이전 방식으로 제출한 팀은 마감 전 트리를 다시 제출해야 투표 후보에 포함돼요.</p>{% endif %}
           <form method="post">
             <input type="hidden" name="nonce" value="{{ session.get('nonce', '') }}">
             <button class="tree-jump ballot-action" name="step" value="open" {% if entry_count < 2 %}disabled{% endif %}>투표 시작</button>
           </form>
           {% if entry_count < 2 %}<p>두 팀 이상 제출하면 투표를 열 수 있어요.</p>{% endif %}
         {% elif stage == 'voting' %}
-          <p>투표가 진행 중이에요. 마감하면 팀별 득표가 표시돼요.</p>
+          <p>{{ '이전 방식의 출품작이 있어 추가 투표를 중단했어요. 마감하면 기존 득표를 확인할 수 있어요.' if legacy else '투표가 진행 중이에요. 마감하면 팀별 득표가 표시돼요.' }}</p>
           <form method="post">
             <input type="hidden" name="nonce" value="{{ session.get('nonce', '') }}">
             <button class="tree-jump ballot-action" name="step" value="close">투표 마감</button>
           </form>
         {% else %}
           <h2>최종 집계</h2>
+          {% if legacy %}<p>서버가 작품을 생성하기 전 진행된 투표의 기록이에요.</p>{% endif %}
           <table class="table">
             <thead><tr><th scope="col">팀</th><th scope="col">득표</th></tr></thead>
             <tbody>
@@ -39,6 +41,8 @@
           </table>
         {% endif %}
       </section>
+    {% elif paused %}
+      <p class="panel ballot-notice" role="status">이전 방식으로 제출된 작품이 있어 투표가 일시 중단됐어요.</p>
     {% elif stage == 'voting' %}
       <p class="ballot-message" role="status">{{ '투표를 완료했어요.' if voted else '마음에 드는 트리에 한 표를 주세요. 투표는 익명으로 진행돼요.' }}</p>
       <div class="ballot-grid">

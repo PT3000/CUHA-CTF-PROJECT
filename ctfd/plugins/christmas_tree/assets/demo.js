@@ -1,5 +1,5 @@
-import { scenePng, blobDataUrl } from './scene-export.js?v=b02204d4f48e';
-import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
+import './scene-export.js?v=b02204d4f48e';
+import { setupDrawPanel } from './draw-panel.js?v=4dcd7b7b6646';
 
 (() => {
   const treePage = document.querySelector('.christmas-tree');
@@ -25,6 +25,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
   const sizeInput = document.querySelector('#ornament-size');
   const sizeValue = document.querySelector('#ornament-size-value');
   const pointBalance = document.querySelector('#point-balance');
+  const pointAdjustment = document.querySelector('#point-adjustment');
   const solvedCount = document.querySelector('#solved-count');
   const challengeCount = document.querySelector('#challenge-count');
   const effectsPanel = document.querySelector('#effects-panel');
@@ -85,7 +86,9 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
   let points = 0;
   let solved = 0;
   let totalChallenges = 0;
-  let pendingGifts = 0;
+  let pendingGiftIds = [];
+  let giftStorageKey = '';
+  let unconfirmedGift = '';
   let deliverySlot = 0;
   let csrfToken = '';
   let ready = false;
@@ -95,6 +98,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
   let requestQueue = Promise.resolve();
   let maxPlacements = Infinity;
   let layoutVersion = 0;
+  let activeTeamId = null;
   let layoutDirty = false;
   let savingLayout = false;
   let saveTimer = 0;
@@ -227,6 +231,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
   function updateEconomyControls() {
     pointBalance.textContent = ready ? pointFormat.format(points) : '—';
+    pointAdjustment.hidden = !ready || points >= 0;
     solvedCount.textContent = ready ? solved : '—';
     challengeCount.textContent = ready ? totalChallenges : '—';
     for (const choice of sceneChoices) {
@@ -264,7 +269,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
     return run;
   }
 
-  async function requestTeam(payload) {
+  async function requestTeam(payload, expectedTeamId = activeTeamId) {
     const response = await fetch(payload ? './api/action' : './api/state', {
       method: payload ? 'POST' : 'GET',
       credentials: 'same-origin',
@@ -273,7 +278,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
       headers: payload
         ? { 'Accept': 'application/json', 'Content-Type': 'application/json', 'CSRF-Token': csrfToken }
         : { 'Accept': 'application/json' },
-      body: payload ? JSON.stringify(payload) : undefined,
+      body: payload ? JSON.stringify({ ...payload, expectedTeamId }) : undefined,
     });
     const expired = response.redirected || response.status === 401 || response.status === 403;
     if (!payload && expired) {
@@ -287,10 +292,22 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
   }
 
   function applyTeamState(state, forceLayout = false) {
+    activeTeamId = state.teamId;
     const initial = !ready;
+    const nextGiftKey = `christmas-tree:gift:${location.pathname}:${state.teamId}`;
+    const teamChanged = nextGiftKey !== giftStorageKey;
+    if (teamChanged) {
+      window.clearTimeout(saveTimer);
+      saveTimer = 0;
+      layoutDirty = false;
+      pointer = null;
+      giftStorageKey = nextGiftKey;
+      unconfirmedGift = '';
+      try { unconfirmedGift = sessionStorage.getItem(nextGiftKey) || ''; } catch { /* Storage is optional. */ }
+    }
     const { csrfToken: nextToken, layoutVersion: version, placements, growth, ...view } = state;
     const viewKey = JSON.stringify(view);
-    const needsLayout = initial || forceLayout || (version !== layoutVersion && !layoutDirty && !savingLayout && !pointer);
+    const needsLayout = initial || teamChanged || forceLayout || (version !== layoutVersion && !layoutDirty && !savingLayout && !pointer);
     csrfToken = nextToken ?? '';
     if (!needsLayout && viewKey === renderedView) return;
 
@@ -315,11 +332,12 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
     treeTitle.textContent = `${state.teamName} 팀 트리`;
 
-    const receivedGift = !initial && state.pendingGifts > pendingGifts;
-    pendingGifts = state.pendingGifts;
+    const giftIds = state.pendingGiftIds ?? [];
+    const receivedGift = !teamChanged && giftIds.length > pendingGiftIds.length;
+    pendingGiftIds = giftIds;
     if (receivedGift) {
       showTeamFeedback('success', '문제 풀이 보상으로 선물이 도착했어요.');
-      if (pendingGifts <= giftPackages.length) deliverGift(pendingGifts);
+      if (pendingGiftIds.length <= giftPackages.length) deliverGift(pendingGiftIds.length);
     }
     renderGifts();
 
@@ -353,12 +371,13 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
   async function runEconomyAction(payload, onSuccess, feedback, onRejected) {
     if (!ready || economyBusy) return false;
+    const expectedTeamId = activeTeamId;
     economyBusy = true;
     updateEconomyControls();
     renderGifts();
     try {
       return await enqueueRequest(async () => {
-        const { response, data } = await requestTeam(payload);
+        const { response, data } = await requestTeam(payload, expectedTeamId);
         if (!response.ok || !data.state) {
           if (data.state && (response.status === 400 || response.status === 409)) onRejected?.();
           if (data.state) applyTeamState(data.state);
@@ -422,6 +441,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
   async function submitTree() {
     if (!ready || pointer || submitButton.disabled) return;
+    const teamId = activeTeamId;
     submitButton.disabled = true;
     submitButton.setAttribute('aria-busy', 'true');
     setFeedback(submitStatus, '', '트리 사진을 제출하는 중이에요.');
@@ -430,19 +450,18 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
     try {
       await enqueueRequest(async () => {
-        if (pointer || !await saveLayout()) {
+        if (teamId !== activeTeamId || pointer || !await saveLayout() || teamId !== activeTeamId) {
           throw new Error('장식 배치를 먼저 확인해 주세요.');
         }
-        const image = (await blobDataUrl(await scenePng(1600))).split(',', 2)[1];
         const response = await fetch(submitButton.dataset.url, {
           method: 'POST',
           credentials: 'same-origin',
           signal: AbortSignal.timeout(15000),
           headers: { 'Content-Type': 'application/json', 'CSRF-Token': csrfToken },
-          body: JSON.stringify({ image }),
+          body: JSON.stringify({ teamId, layoutVersion }),
         });
         const result = await response.json().catch(() => ({}));
-        if (response.status === 409) submitButton.dataset.open = 'no';
+        if (result.closed) submitButton.dataset.open = 'no';
         if (!response.ok || !result.submitted) {
           throw new Error(result.error || '트리 사진을 제출하지 못했어요. 다시 시도해 주세요.');
         }
@@ -754,33 +773,35 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
   });
 
   function renderGifts() {
-    const slots = Math.min(pendingGifts, giftPackages.length);
+    const slots = Math.min(pendingGiftIds.length, giftPackages.length);
     const occupied = new Set();
     for (const parcel of Array.from(giftRow.children)) {
       const slot = Number(parcel.dataset.gift);
       if (parcel.classList.contains('gift-box')) {
-        if (slot > slots) {
+        if (slot > slots || pendingGiftIds[slot - 1] !== parcel.dataset.giftId) {
           parcel.remove();
           continue;
         }
-        parcel.disabled = economyBusy;
+        parcel.disabled = economyBusy || Boolean(unconfirmedGift);
       }
       occupied.add(slot);
     }
     for (let slot = 1; slot <= slots; slot += 1) {
       if (!occupied.has(slot) && slot !== deliverySlot) showGift(slot);
     }
-    openNextGift.hidden = pendingGifts === 0;
-    openNextGift.disabled = economyBusy || !giftRow.querySelector('.gift-box');
-    openNextGift.textContent = pendingGifts > 1 ? `선물 열기 · ${pendingGifts}개` : '선물 열기';
+    openNextGift.hidden = !unconfirmedGift && pendingGiftIds.length === 0;
+    openNextGift.disabled = economyBusy || (!unconfirmedGift && !giftRow.querySelector('.gift-box'));
+    if (unconfirmedGift) openNextGift.textContent = '지난 선물 결과 확인';
+    else openNextGift.textContent = pendingGiftIds.length > 1 ? `선물 열기 · ${pendingGiftIds.length}개` : '선물 열기';
   }
 
   function showGift(number, justDelivered = false) {
     const box = document.createElement('button');
     box.type = 'button';
     box.className = 'gift-box';
-    box.disabled = economyBusy;
+    box.disabled = economyBusy || Boolean(unconfirmedGift);
     box.dataset.gift = number;
+    box.dataset.giftId = pendingGiftIds[number - 1];
     box.title = `선물 상자 ${number} 열기`;
     box.setAttribute('aria-label', box.title);
     box.toggleAttribute('data-just-delivered', justDelivered);
@@ -792,21 +813,24 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
     const id = reward?.ornamentId;
     const reveal = document.createElement('div');
     reveal.className = 'gift-reveal';
-    reveal.dataset.gift = box.dataset.gift;
     reveal.setAttribute('aria-hidden', 'true');
 
-    const parcel = box.querySelector('.gift-package');
+    const parcel = box?.querySelector('.gift-package');
     if (id) {
-      reveal.append(parcel, cloneIcon(id));
-      showTeamFeedback('success', `${ornamentName(id)} 장식을 획득했어요.`);
+      reveal.append(cloneIcon(id));
+      const note = reward.alreadyOwned ? '이미 보유한 장식이에요.' : '장식을 획득했어요.';
+      showTeamFeedback('success', `${ornamentName(id)} · ${note}`);
     } else {
       const bonus = document.createElement('span');
       bonus.className = 'gift-points';
       bonus.textContent = `+${pointFormat.format(reward.points)}pt`;
-      reveal.append(parcel, bonus);
+      reveal.append(bonus);
       showTeamFeedback('success', `선물 보너스 ${pointFormat.format(reward.points)}pt를 받았어요.`);
     }
 
+    if (!box?.isConnected) return;
+    if (parcel) reveal.prepend(parcel);
+    reveal.dataset.gift = box.dataset.gift;
     box.replaceWith(reveal);
     window.setTimeout(() => {
       reveal.remove();
@@ -814,12 +838,28 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
     }, reducedMotion.matches ? 240 : 750);
   }
 
-  async function openGift(box, keyboard) {
+  function rememberGift(id) {
+    unconfirmedGift = id;
+    try {
+      if (id) sessionStorage.setItem(giftStorageKey, id);
+      else sessionStorage.removeItem(giftStorageKey);
+    } catch { /* The current tab can still retry this gift. */ }
+  }
+
+  async function openGift(giftId, keyboard) {
+    if (!ready || economyBusy || !giftId) return;
+    const key = giftStorageKey;
+    const box = Array.from(giftRow.children).find(parcel => parcel.dataset.giftId === giftId);
+    rememberGift(giftId);
     let receivedOrnament;
-    const opened = await runEconomyAction({ action: 'open-gift' }, (reward) => {
+    const opened = await runEconomyAction({ action: 'open-gift', giftId }, (reward) => {
+      if (key !== giftStorageKey) return;
+      rememberGift('');
       receivedOrnament = reward?.ornamentId;
       revealGift(box, reward);
-    }, showTeamFeedback);
+    }, showTeamFeedback, () => {
+      if (key === giftStorageKey) rememberGift('');
+    });
     if (opened && keyboard) {
       const nextControl = openNextGift.disabled || openNextGift.hidden ? document.querySelector('#download-scene') : openNextGift;
       (ornaments.get(receivedOrnament) ?? nextControl).focus({ preventScroll: true });
@@ -828,12 +868,12 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
 
   giftRow.addEventListener('click', (event) => {
     const box = event.target.closest('.gift-box');
-    if (box) openGift(box, event.detail === 0);
+    if (box && !box.disabled) openGift(box.dataset.giftId, event.detail === 0);
   });
 
   openNextGift.addEventListener('click', (event) => {
     const box = giftRow.querySelector('.gift-box');
-    if (box) openGift(box, event.detail === 0);
+    openGift(unconfirmedGift || box?.dataset.giftId, event.detail === 0);
   });
 
   function animateSleigh(phase) {
@@ -851,7 +891,7 @@ import { setupDrawPanel } from './draw-panel.js?v=b9a72f3781a6';
       await animateSleigh('arriving');
       santa.dataset.phase = 'delivering';
       deliverySlot = 0;
-      if (slot <= pendingGifts && !giftRow.querySelector(`[data-gift="${slot}"]`)) showGift(slot, true);
+      if (slot <= pendingGiftIds.length && !giftRow.querySelector(`[data-gift="${slot}"]`)) showGift(slot, true);
       renderGifts();
       await new Promise((resolve) => window.setTimeout(resolve, reducedMotion.matches ? 220 : 360));
       await animateSleigh('departing');

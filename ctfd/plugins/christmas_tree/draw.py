@@ -60,7 +60,7 @@ class DrawError(ValueError):
         self.status = status
 
 
-def apply_draw(snapshot, payload):
+def apply_draw(snapshot, payload, reserved=()):
     request_id = payload.get("requestId")
     if not isinstance(request_id, str) or len(request_id) != 36:
         raise DrawError("뽑기 요청 번호가 올바르지 않아요.")
@@ -81,12 +81,14 @@ def apply_draw(snapshot, payload):
     available = []
     for item in DRAW_ITEMS:
         if "ornamentId" in item:
-            owned = inventory.get(item["ornamentId"], 0) > 0
+            owned = inventory.get(item["ornamentId"], 0) > 0 or item["ornamentId"] in reserved
         else:
             owned = item["effect"] in effects
         if not owned:
             available.append(item)
     if not available:
+        if any(not inventory.get(ornament, 0) for ornament in reserved):
+            raise DrawError("남은 장식은 선물에 들어 있어요. 선물을 열어 주세요.", 409)
         raise DrawError("뽑을 수 있는 상품을 모두 모았어요.", 409)
     if snapshot["points"] < DRAW_COST:
         raise DrawError("뽑기 포인트가 부족해요.", 409)
